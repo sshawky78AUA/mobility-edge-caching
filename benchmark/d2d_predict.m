@@ -1,18 +1,18 @@
-function T = d2d_predict()
+function T = d2d_predict(P)
 % D2D_PREDICT  Contact-based prediction of the D2D offloading ratio (Sec. VI-D).
 % For every run of the main sweep and every transfer time Dd, computes the
 % usable-contact probability g(Dd) of Eq. (4) from the run's contact-length
 % histogram and the predicted offloading ratio of Eq. (5), and compares it
 % with the simulated ratio. Returns a table-like struct and writes
-% results/d2d_prediction_matlab.csv.
-P = bench_config();
+% d2d_prediction_matlab.csv in P.outdir.
+if nargin < 1, P = bench_config(); end
 p = zipf_pmf(P.N, P.gamma); p = p(:);
 q = inclusion_prob(p, P.c, 40000);
 rows = [];
 for mi = 1:numel(P.models)
   for v = P.speeds
     for s = P.seeds
-      r = load(sprintf('results/main_%s_v%g_s%d.mat', P.models{mi}, v, s)); r = r.res;
+      r = load(fullfile(P.outdir, sprintf('main_%s_v%g_s%d.mat', P.models{mi}, v, s))); r = r.res;
       h = r.stats.contact_hist(:); l = (1:numel(h)).';
       for k = 1:numel(P.Dd_list)
         Dd = P.Dd_list(k);
@@ -31,7 +31,7 @@ end
 T.rows = rows;
 err = rows(:,6) - rows(:,7);
 fprintf('runs x Dd: %d, mean |error| %.4f, max |error| %.4f\n', size(rows,1), mean(abs(err)), max(abs(err)));
-fid = fopen('results/d2d_prediction_matlab.csv', 'w');
+fid = fopen(fullfile(P.outdir, 'd2d_prediction_matlab.csv'), 'w');
 fprintf(fid, 'model,speed,seed,Dd,g,pred,sim\n');
 for k = 1:size(rows, 1)
   fprintf(fid, '%s,%g,%d,%d,%.6g,%.6g,%.6g\n', P.models{rows(k,1)}, rows(k,2:end));

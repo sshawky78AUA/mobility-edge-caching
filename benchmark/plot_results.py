@@ -1,14 +1,19 @@
 """Render the Section VI figures from the MATLAB benchmark output.
 
-Inputs : results/raw.csv            (one row per model, speed and seed)
-         results/d2d_prediction.csv (written by analysis.py)
+Inputs : raw.csv            (one row per model, speed and seed)
+         d2d_prediction.csv (written by analysis.py)
 Outputs: ../paper/figures/fig_sbs_hit.pdf, fig_d2d.pdf, fig_predict.pdf
+
+Usage:  python plot_results.py                 # paper figures from results/
+        python plot_results.py results/my_run  # figures in results/my_run/figures,
+                                               # axes scaled to the data
 
 Points are means over seeds; error bars are 95% confidence intervals
 (Student t over seeds). The equivalent MATLAB plotting code is plot_results.m.
 Palette: validated categorical slots 1-6; the static model is the gray reference.
 """
 import os
+import sys
 import numpy as np
 import pandas as pd
 import matplotlib
@@ -18,8 +23,26 @@ from matplotlib.ticker import FixedLocator, FixedFormatter, NullLocator
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "results")
-OUT = next(d for d in (os.path.join(HERE, "..", "paper", "figures"),
-                      os.path.join(HERE, "..", "figures")) if os.path.isdir(d))
+OUT = next((d for d in (os.path.join(HERE, "..", "paper", "figures"),
+                       os.path.join(HERE, "..", "figures")) if os.path.isdir(d)),
+           os.path.join(RES, "figures"))
+AUTO = False          # True for results other than the paper's: axes follow the data
+PRESENT = None        # models found in the results (set in __main__)
+
+
+def present(*lists):
+    """Style lists restricted to the models found in the results."""
+    return [t for t in zip(*lists) if t[0] in PRESENT]
+
+
+def save(fig, name):
+    if AUTO:
+        for ax in fig.axes:
+            ax.relim()
+            ax.autoscale(enable=True)
+            ax.autoscale_view()
+    fig.savefig(os.path.join(OUT, name))
+    plt.close(fig)
 MODELS = ["static", "randwalk", "rwp", "gaussmarkov", "markovcell", "manhattan", "levy"]
 NAMES = ["Static", "Random walk", "RWP", "Gauss-Markov", "Markov cell", "Manhattan", "Lévy walk"]
 COLORS = ["#8a8a85", "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#6250d6"]
@@ -61,6 +84,8 @@ def draw_models(ax, raw, key):
     mean, ci = stats(raw, key)
     handles = []
     for m, n, c, mk in zip(MODELS, NAMES, COLORS, MARKERS):
+        if m not in PRESENT:
+            continue
         y = np.array([mean[(m, v)] for v in SPEEDS])
         e = np.array([ci[(m, v)] for v in SPEEDS])
         if m == "static":
@@ -74,7 +99,8 @@ def draw_models(ax, raw, key):
 
 
 def legend(fig, handles):
-    fig.legend(handles, NAMES, loc="outside lower center", ncol=7, frameon=False,
+    names = [n for m, n in present(MODELS, NAMES)]
+    fig.legend(handles, names, loc="outside lower center", ncol=len(names), frameon=False,
                handlelength=2.2, columnspacing=1.2)
 
 
@@ -82,12 +108,14 @@ def fig_sbs(raw):
     fig, axs = plt.subplots(1, 3, figsize=(7.16, 2.4), constrained_layout=True)
     axs = axs.ravel()
     mpc = raw.eff_mpc.mean()
+    g = raw.groupby(["model", "speed"]).eff_mpc.mean()
+    mpc_flat = g.max() - g.min() < 0.01   # MPC reference line only when MPC does not vary
     panels = [("eff_ma", "(a) Mobility-aware, effective hit ratio", (0.405, 0.535)),
               ("snap_ma", "(b) Mobility-aware, snapshot hit ratio", (0.315, 0.435)),
               ("eff_lru", "(c) LRU, effective hit ratio", (0.04, 0.26))]
     for ax, (key, title, yl) in zip(axs[:3], panels):
         handles = draw_models(ax, raw, key)
-        if key != "eff_lru":
+        if key != "eff_lru" and mpc_flat:
             ax.axhline(mpc, color="#2b2b28", lw=0.8, ls=":")
             below = key == "eff_ma"          # place the label where no curve runs
             ax.text(21, mpc - 0.005 if below else mpc + 0.003, "Most popular", fontsize=6.5,
@@ -96,22 +124,22 @@ def fig_sbs(raw):
         ax.set_ylabel("Hit ratio")
         speed_axis(ax)
     legend(fig, handles)
-    fig.savefig(os.path.join(OUT, "fig_sbs_hit.pdf"))
-    plt.close(fig)
+    save(fig, "fig_sbs_hit.pdf")
 
 
 def fig_d2d(raw):
     fig, axs = plt.subplots(1, 3, figsize=(7.16, 2.4), constrained_layout=True)
     axs = axs.ravel()
-    for ax, dd, lab, yl in zip(axs[:3], [2, 10, 30], "abc",
+    dds = sorted(int(c.split("Dd")[1]) for c in raw.columns if c.startswith("d2d_Dd"))
+    show = [dds[0], dds[(len(dds) - 1) // 2], dds[-1]]            # shortest, middle, longest
+    for ax, dd, lab, yl in zip(axs[:3], show, "abc",
                                [(0.14, 0.50), (0.11, 0.27), (0.07, 0.19)]):
         handles = draw_models(ax, raw, "d2d_Dd%d" % dd)
         ax.set_title("(%s) Transfer time $D_d$ = %d s" % (lab, dd), loc="left")
         ax.set_ylabel("D2D offloading ratio"); ax.set_ylim(*yl)
         speed_axis(ax)
     legend(fig, handles)
-    fig.savefig(os.path.join(OUT, "fig_d2d.pdf"))
-    plt.close(fig)
+    save(fig, "fig_d2d.pdf")
 
 
 def fig_predict(raw, P):
@@ -121,7 +149,7 @@ def fig_predict(raw, P):
     ax = axs[0]
     m = raw.groupby(["model", "speed"]).mean(numeric_only=True).reset_index()
     m["gain"] = 100 * (m.eff_ma / m.eff_mpc - 1)
-    for mod, c, mk in zip(MODELS, COLORS, MARKERS):
+    for mod, c, mk in present(MODELS, COLORS, MARKERS):
         d = m[m.model == mod]
         ax.plot(d.mean_reach, d.gain, ls="none", marker=mk if mk else "o", ms=4.5,
                 color=c, markeredgecolor="white", markeredgewidth=0.6)
@@ -129,7 +157,11 @@ def fig_predict(raw, P):
     k = (mv.gain * (mv.mean_reach - 1)).sum() / ((mv.mean_reach - 1) ** 2).sum()
     xs = np.linspace(1, 3.4, 50)
     ax.plot(xs, k * (xs - 1), color="#2b2b28", lw=0.8, ls=":")
-    ax.text(1.05, 23.5, "Dotted: %.1f%% per extra SBS" % k, fontsize=6.5, color="#2b2b28")
+    if AUTO:   # axes follow the data, so place the label in axes coordinates
+        ax.text(0.03, 0.93, "Dotted: %.1f%% per extra SBS" % k, fontsize=6.5,
+                color="#2b2b28", transform=ax.transAxes)
+    else:
+        ax.text(1.05, 23.5, "Dotted: %.1f%% per extra SBS" % k, fontsize=6.5, color="#2b2b28")
     ax.set_xlim(0.95, 3.4); ax.set_ylim(-1, 27)
     ax.set_xlabel("Reach (SBSs usable before deadline)")
     ax.set_ylabel("Gain (%)")
@@ -137,7 +169,7 @@ def fig_predict(raw, P):
     clean(ax)
     # (b) LRU effective hit ratio against the probability of finishing in the first cell
     ax = axs[1]
-    for mod, c, mk in zip(MODELS, COLORS, MARKERS):
+    for mod, c, mk in present(MODELS, COLORS, MARKERS):
         d = m[m.model == mod]
         ax.plot(d.p_stay_first, d.eff_lru, ls="none", marker=mk if mk else "o", ms=4.5,
                 color=c, markeredgecolor="white", markeredgewidth=0.6)
@@ -150,7 +182,7 @@ def fig_predict(raw, P):
     clean(ax)
     ax = axs[2]
     M = P.groupby(["model", "speed", "Dd"])[["g", "sim", "pred"]].mean().reset_index()
-    for mod, c, mk in zip(MODELS, COLORS, MARKERS):
+    for mod, c, mk in present(MODELS, COLORS, MARKERS):
         d = M[M.model == mod]
         ax.plot(d.g, d.sim, ls="none", marker=mk if mk else "o", ms=3.8, color=c,
                 markeredgecolor="white", markeredgewidth=0.5)
@@ -166,15 +198,21 @@ def fig_predict(raw, P):
     ax.set_title("(c) D2D offloading against $g(D_d)$", loc="left")
     clean(ax)
     hs = [plt.Line2D([], [], color=c, ls="none", marker=mk if mk else "o", ms=4.5,
-                     markeredgecolor="white", markeredgewidth=0.6) for c, mk in zip(COLORS, MARKERS)]
+                     markeredgecolor="white", markeredgewidth=0.6) for _, c, mk in present(MODELS, COLORS, MARKERS)]
     legend(fig, hs)
-    fig.savefig(os.path.join(OUT, "fig_predict.pdf"))
-    plt.close(fig)
+    save(fig, "fig_predict.pdf")
     return k
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and os.path.abspath(sys.argv[1]) != os.path.abspath(RES):
+        RES = sys.argv[1]
+        OUT = os.path.join(RES, "figures")
+        SPEEDS = sorted(pd.read_csv(os.path.join(RES, "raw.csv")).speed.unique())
+        os.makedirs(OUT, exist_ok=True)
+        AUTO = True
     raw = pd.read_csv(os.path.join(RES, "raw.csv"))
+    PRESENT = set(raw.model)
     P = pd.read_csv(os.path.join(RES, "d2d_prediction.csv"))
     fig_sbs(raw)
     fig_d2d(raw)

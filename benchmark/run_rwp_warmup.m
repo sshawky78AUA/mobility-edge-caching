@@ -1,12 +1,12 @@
-function run_rwp_warmup(v)
+function run_rwp_warmup(v, P)
 % RUN_RWP_WARMUP  Speed decay of classical RWP (speed ~ U(0, 2v], uniform start,
 % no warm-up) versus the benchmark RWP (speed ~ U[0.5v, 1.5v], warm-up removed).
 % Reports, per 10-minute bin, the mean user speed, the handover rate and the
 % effective SBS hit ratio of most-popular caching, and the D2D offloading ratio
 % for short (2 s) and long (30 s) transfers.
 if nargin < 1, v = 5; end
-P = bench_config();
-P.Tsim = 4*3600; P.U = 200;
+if nargin < 2, P = bench_config(); end
+P.Tsim = 4*3600;
 nb = P.Tsim/600;
 p = zipf_pmf(P.N, P.gamma);
 out = struct();
@@ -74,5 +74,5 @@ for variant = 1:2
   out(variant).speed = spd; out(variant).ho = ho; out(variant).hit = hit;
   out(variant).d2d_short = d2s; out(variant).d2d_long = d2l;
 end
-save('-v7', sprintf('results/rwp_warmup_v%g.mat', v), 'out', 'P');
+save('-v7', fullfile(P.outdir, sprintf('rwp_warmup_v%g.mat', v)), 'out', 'P');
 end

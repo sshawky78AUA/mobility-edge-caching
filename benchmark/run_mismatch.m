@@ -1,12 +1,13 @@
-function run_mismatch(v, seeds)
+function run_mismatch(v, seeds, P)
 % RUN_MISMATCH  Train the mobility-aware placement on model i, test it on model j.
 % Uses the reach matrices W stored by run_sweep (trained on independent runs)
 % and reports the effective SBS hit ratio for every (train, test) pair.
 % run_mismatch(v) uses every seed; run_mismatch(v, seeds) a subset, saved to
-% a part file that merge_mismatch combines.
-if nargin < 1, v = 5; end
-P = bench_config();
-part = nargin >= 2;
+% a part file that merge_mismatch combines. run_mismatch(v, [], P) uses the
+% parameter set P and all of its seeds. Needs the main sweep at speed v.
+if nargin < 1, v = 10; end
+if nargin < 3, P = bench_config(); end
+part = nargin >= 2 && ~isempty(seeds);
 if part, P.seeds = seeds; end
 nm = numel(P.models);
 p = zipf_pmf(P.N, P.gamma);
@@ -19,7 +20,7 @@ for si = 1:numel(P.seeds)
   % placements from every training model
   Xma = cell(nm, 1);
   for i = 1:nm
-    r = load(sprintf('results/main_%s_v%g_s%d.mat', P.models{i}, v, s));
+    r = load(fullfile(P.outdir, sprintf('main_%s_v%g_s%d.mat', P.models{i}, v, s)));
     tr = r.res;
     [Xt, Yt] = gen_mobility(P.models{i}, v, P, 1000 + s); %#ok<ASGLU>
     piB = histc(reshape(sbs_assoc(Xt, Yt, P), [], 1), 1:P.nSBS); piB = piB(:)/sum(piB);
@@ -38,8 +39,8 @@ for si = 1:numel(P.seeds)
   end
 end
 if part
-  save('-v7', sprintf('results/mismatch_v%g_part%d.mat', v, seeds(1)), 'H', 'Hmpc', 'P');
+  save('-v7', fullfile(P.outdir, sprintf('mismatch_v%g_part%d.mat', v, seeds(1))), 'H', 'Hmpc', 'P');
 else
-  save('-v7', sprintf('results/mismatch_v%g.mat', v), 'H', 'Hmpc', 'P');
+  save('-v7', fullfile(P.outdir, sprintf('mismatch_v%g.mat', v)), 'H', 'Hmpc', 'P');
 end
 end

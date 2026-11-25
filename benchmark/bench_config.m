@@ -1,6 +1,14 @@
-function P = bench_config()
+function P = bench_config(varargin)
 % BENCH_CONFIG  Parameters of the unified mobility benchmark (Paper B, Sec. 6).
 % All lengths in meters, times in seconds (one simulation slot = 1 s).
+%
+%   P = bench_config()                    paper settings, results in results/
+%   P = bench_config('quick')             small run (about 2-3 minutes) in results/quick
+%   P = bench_config('U', 400, 'Ds', 20, 'outdir', 'results/U400_Ds20')
+%                                         any field below can be overridden by name
+%
+% Pass P to run_all(P) or to the individual scripts. Use a new outdir for every
+% parameter set: the scripts skip runs whose result file already exists.
 
 P.L        = 1000;          % side of the square area
 P.U        = 200;           % number of users
@@ -33,6 +41,9 @@ P.mix_static = 0.7;     % share of static users in the mixed population (run_mix
 P.models   = {'static','randwalk','rwp','gaussmarkov','markovcell','manhattan','levy'};
 P.names    = {'Static','Random walk','RWP','Gauss-Markov','Markov cell','Manhattan','Levy walk'};
 
+% Output folder for all result files of this parameter set
+P.outdir   = 'results';
+
 % Model-specific parameters
 P.rw_epoch    = 30;          % random walk: seconds per straight flight
 P.rwp_pause   = 60;          % RWP: pause ~ U[0, rwp_pause]
@@ -48,4 +59,28 @@ P.levy_pmin   = 10;  P.levy_pmax = 1800;
 
 % Mobility-aware placement: subsampling step used to estimate the reach matrix
 P.ma_step  = 10;
+
+% Extra experiments run by run_all
+P.mismatch_speeds = [1 10];          % Table VII (10 m/s) and the walking-speed check
+P.mismatch_seeds  = 1:5;
+P.mixed_speeds    = [1 2 5 10 20];   % Table VIII
+P.mixed_seeds     = 1:5;
+P.table_speeds    = [1 10];          % speeds reported in Table VI
+
+% ---- overrides
+args = varargin;
+if ~isempty(args) && ischar(args{1}) && strcmpi(args{1}, 'quick')
+  P.U = 100; P.Tsim = 1200; P.speeds = [1 5 20]; P.seeds = 1:2;
+  P.mismatch_speeds = 20; P.mismatch_seeds = 1:2;
+  P.mixed_speeds = [1 20]; P.mixed_seeds = 1:2; P.table_speeds = [1 20];
+  P.outdir = fullfile('results', 'quick');
+  args = args(2:end);
+end
+if mod(numel(args), 2) ~= 0, error('bench_config: use name/value pairs'); end
+for k = 1:2:numel(args)
+  if ~isfield(P, args{k}), error('bench_config: unknown parameter %s', args{k}); end
+  P.(args{k}) = args{k+1};
+end
+P.nSBS = P.nSide^2;
+if ~exist(P.outdir, 'dir'), mkdir(P.outdir); end
 end

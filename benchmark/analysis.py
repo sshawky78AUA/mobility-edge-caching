@@ -1,7 +1,7 @@
 """Analysis of the benchmark results (Paper B, Sec. VI).
 
-Reads results/raw.csv (per seed) and results/contact_hist.csv (written by
-collect_results.m) and computes
+Reads raw.csv (per seed), contact_hist.csv and params.csv from a results folder
+(written by collect_results.m) and computes
   * means and 95% confidence half-widths over seeds,
   * a contact-based predictor of the D2D offloading ratio that uses only the
     contact-length histogram of a model, and its error against simulation.
@@ -23,14 +23,31 @@ independent,
 
 (the requester holds f with probability q_f; the number of other holders is
 Binomial(U-1, q_f)).
+
+Usage:  python analysis.py                    # paper results in results/
+        python analysis.py results/my_run       # any folder written by run_all(P)
 """
 import os
+import sys
 import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "results")
 U, N, GAMMA, C_USER, TD, TSIM = 200, 1000, 0.8, 10, 60, 3600
+DDS = (2, 5, 10, 20, 30)
+
+
+def set_results(folder):
+    """Point the module at a results folder and load its parameters."""
+    global RES, U, N, GAMMA, C_USER, TD, TSIM, DDS
+    RES = folder
+    f = os.path.join(folder, "params.csv")
+    if os.path.exists(f):
+        v = dict(pd.read_csv(f).astype(str).values)
+        U, N, C_USER = int(float(v["U"])), int(float(v["N"])), int(float(v["c"]))
+        GAMMA, TD, TSIM = float(v["gamma"]), float(v["Td"]), float(v["Tsim"])
+        DDS = tuple(int(float(x)) for x in v["Dd_list"].split())
 T95 = {2: 12.706, 3: 4.303, 5: 2.776, 10: 2.262}
 
 
@@ -83,10 +100,11 @@ def load_all():
     return raw, h
 
 
-def d2d_prediction(raw, h, dds=(2, 5, 10, 20, 30)):
+def d2d_prediction(raw, h, dds=None):
     """Predicted offloading per run, from that run's contact histogram."""
-    p = zipf()
-    q = inclusion_prob(p, reps=40000)
+    dds = DDS if dds is None else dds
+    p = zipf(N, GAMMA)
+    q = inclusion_prob(p, C_USER, reps=40000)
     rows = []
     for (_, r), (_, hr) in zip(raw.iterrows(), h.iterrows()):
         assert r.model == hr.model and r.speed == hr.speed and r.seed == hr.seed
@@ -95,13 +113,14 @@ def d2d_prediction(raw, h, dds=(2, 5, 10, 20, 30)):
             if r.model == "static":
                 g = r.contact_frac          # pairs in range stay in range
             else:
-                g = pair_prob(hist, hr.pairs, dd)
+                g = pair_prob(hist, hr.pairs, dd, TD, TSIM)
             rows.append(dict(model=r.model, speed=r.speed, seed=r.seed, Dd=dd, g=g,
-                             pred=predict_offload(g, p, q), sim=r["d2d_Dd%d" % dd]))
+                             pred=predict_offload(g, p, q, U), sim=r["d2d_Dd%d" % dd]))
     return pd.DataFrame(rows)
 
 
 if __name__ == "__main__":
+    set_results(sys.argv[1] if len(sys.argv) > 1 else RES)
     raw, h = load_all()
     D = d2d_prediction(raw, h)
     D.to_csv(os.path.join(RES, "d2d_prediction.csv"), index=False)

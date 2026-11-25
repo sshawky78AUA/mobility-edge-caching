@@ -8,3 +8,6 @@
 *.fls
 __pycache__/
 .DS_Store
+
+# output folders of your own runs (bench_config(..., 'outdir', ...))
+benchmark/results/*/
