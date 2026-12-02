@@ -1,0 +1,110 @@
+{
+ "predictors": [
+  {
+   "predictor": "Reach",
+   "R2": 0.967,
+   "lomo_rmse_points": 1.56
+  },
+  {
+   "predictor": "Measured mean speed",
+   "R2": 0.844,
+   "lomo_rmse_points": 3.45
+  },
+  {
+   "predictor": "P(stay >= Ds)",
+   "R2": 0.859,
+   "lomo_rmse_points": 3.33
+  },
+  {
+   "predictor": "Handover rate",
+   "R2": 0.784,
+   "lomo_rmse_points": 4.13
+  },
+  {
+   "predictor": "Sojourn time (log)",
+   "R2": 0.728,
+   "lomo_rmse_points": 4.45
+  }
+ ],
+ "matched_speed": {
+  "1": [
+   0.46,
+   1.15,
+   [
+    "gaussmarkov",
+    "levy",
+    "manhattan",
+    "markovcell",
+    "randwalk",
+    "rwp"
+   ]
+  ],
+  "5": [
+   6.8,
+   11.93,
+   [
+    "gaussmarkov",
+    "manhattan",
+    "markovcell",
+    "randwalk",
+    "rwp"
+   ]
+  ],
+  "10": [
+   13.35,
+   20.56,
+   [
+    "gaussmarkov",
+    "manhattan",
+    "markovcell",
+    "randwalk"
+   ]
+  ],
+  "20": [
+   29.39,
+   29.39,
+   [
+    "manhattan"
+   ]
+  ]
+ },
+ "diversity_efficiency_v>=5": {
+  "gaussmarkov": 0.409,
+  "levy": 0.17,
+  "manhattan": 0.549,
+  "markovcell": 0.49,
+  "randwalk": 0.439,
+  "rwp": 0.288
+ },
+ "d2d": {
+  "configurations": 210,
+  "total_abs_err_mean": 0.004707270676104962,
+  "total_abs_err_max": 0.03524221731864996,
+  "peer_rel_err_median": 0.027257716643918913,
+  "peer_rel_err_mean": 0.034790981917557626,
+  "peer_rel_err_p90": 0.0749078657578986,
+  "peer_rel_err_mean_where_peer_ge_0.01": 0.03390510131055796,
+  "own_cache_share": 0.0821968068769327,
+  "max_abs_err_by_model": {
+   "gaussmarkov": 0.018,
+   "levy": 0.0352,
+   "manhattan": 0.0165,
+   "markovcell": 0.0273,
+   "randwalk": 0.0111,
+   "rwp": 0.0129,
+   "static": 0.0019
+  },
+  "max_abs_err_config": {
+   "model": "levy",
+   "speed": 20.0,
+   "Dd": 2.0
+  },
+  "per_run_abs_err_mean_insample": 0.007354031860790016,
+  "per_run_abs_err_mean_oos": 0.008335895324025074,
+  "per_run_peer_rel_err_median_insample": 0.05505031011165649,
+  "per_run_peer_rel_err_median_oos": 0.06602307990729298,
+  "baseline_own_only_abs_err_mean": 0.11561649788497208,
+  "baseline_static_abs_err_mean": 0.05786045809523809,
+  "baseline_regression_lomo_abs_err_mean": 0.024813926565804702
+ }
+}

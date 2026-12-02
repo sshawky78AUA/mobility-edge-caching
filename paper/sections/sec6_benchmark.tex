@@ -23,41 +23,43 @@ A request must be delivered within $T_d=60$~s. Following~\eqref{eq:effhit}, deli
 \label{tab:params}
 \footnotesize
 \renewcommand{\arraystretch}{1.1}
-\begin{tabular}{ll@{\hspace{0.6cm}}ll}
+\begin{tabularx}{\textwidth}{@{}ll@{\hspace{0.5cm}}l>{\raggedright\arraybackslash}X@{}}
 \hline
 Parameter & Value & Model & Setting \\
 \hline
 Area, users & 1~km $\times$ 1~km, $U=200$ & Random walk & New direction every 30~s; reflection at the walls \\
 SBSs & $5\times5$ grid, 200~m cells & RWP & Speed $\sim U[0.5v,1.5v]$, pause $\sim U[0,60]$~s \\
 Library, popularity & $N=1000$, Zipf $\gamma=0.8$ & Gauss-Markov & $\alpha=0.85$, $\sigma_v=0.3v$, $\sigma_\theta=\pi/4$; steering and reflection at the walls \\
-SBS cache, user cache & $C=50$, $c=10$ files & Markov cell & Stay w.p.\ 0.3, else a random neighbor; random point in cell \\
-Request rate & $1/120$ per user per second & Manhattan & 100~m blocks; straight 0.5, left 0.25, right 0.25 \\
-Deadline $T_d$ & 60~s & L\'evy walk & Tails $\alpha=\beta=1.5$; flights 10--1000~m, pauses 10--1800~s \\
+SBS cache, user cache & $C=50$, $c=10$ files & Markov cell & Stay w.p.\ 0.3, else a random neighbor; walk at speed $v$ to a random point of that cell \\
+Request rate & $1/120$ per user per second & Manhattan & 100~m blocks, offset 50~m from cell edges; straight 0.5, left 0.25, right 0.25 \\
+Deadline $T_d$ & 60~s & L\'evy walk & Truncated Pareto fitted to walk traces~\cite{rhee2011levy}: flights 10--500~m, exponent 0.85; pauses 1--1000~s, exponent 0.88 \\
 SBS delivery time $D_s$ & 10~s & & \\
 D2D range, transfer time $D_d$ & 50~m; 2, 5, 10, 20, 30~s & & \\
 Travel speed $v$ & 0.5, 1, 2, 5, 10, 20~m/s & & \\
 Measured period, warm-up & 3600~s, 2000~s discarded & & \\
 Seeds & 10 per configuration & & \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table*}
 
-\emph{Mobility models.} We implement seven models from the static, synthetic and structured families of Section~\ref{sec:models}: static users, random walk, RWP, Gauss-Markov, a Markov chain over cells, a Manhattan grid and a truncated L\'evy walk. The parameter $v$ is the speed while moving; its range, 0.5 to 20~m/s, spans slow walking to urban driving. Users that reach a wall are reflected, and movement is interpolated at 1~s resolution so that a reflected path does not cut corners. The L\'evy parameters are illustrative and are not fitted to the traces of~\cite{rhee2011levy}. Trace-driven runs are not included; the code accepts a trace in place of a generator.
+\emph{Mobility models.} We implement seven models from the static, synthetic and structured families of Section~\ref{sec:models}: static users, random walk, RWP, Gauss-Markov, a Markov chain over cells, a Manhattan grid and a truncated L\'evy walk. The parameter $v$ is the speed while moving; its range, 0.5 to 20~m/s, spans slow walking to urban driving. Users that reach a wall are reflected, and movement is interpolated at 1~s resolution so that a reflected path does not cut corners. The L\'evy walk uses the tail exponents of flight lengths and pause times fitted to GPS walk traces by Rhee \emph{et al.}~\cite{rhee2011levy}, averaged over their five sites, with the truncation of their 1~km$\times$1~km setting. The Manhattan streets are offset from the cell edges, so that no street runs along a cell boundary. A recorded trace is evaluated in Section~\ref{subsec:trace}.
 
-\emph{Caching policies.} Three SBS policies are compared.
+\emph{Caching policies.} Every SBS policy is judged by the same delivery rule~\eqref{eq:effhit}: a request is served if the user stays $D_s$ seconds with any SBS that holds the file before the deadline.
 \begin{itemize}
 \item \emph{Most-popular caching (MPC)}: every SBS stores the $C$ most popular files, regardless of mobility.
-\item \emph{Mobility-aware (MA)}: a greedy placement that uses the \emph{reach matrix} $\mathbf{W}$, where $W_{bb'}$ is the probability that a user at SBS $b$ at a request instant stays with SBS $b'$ for $D_s$ seconds before the deadline. With $\pi_b$ the share of time spent at $b$ and $x_{b'f}\in\{0,1\}$ the placement, the greedy step maximizes
+\item \emph{Mobility-aware (MA)}: a greedy placement that uses the \emph{reach matrix} $\mathbf{W}$ and the vector $\boldsymbol{\pi}$. Here $W_{bb'}$ is the probability that a user at SBS $b$ at a request instant stays with SBS $b'$ for $D_s$ seconds before the deadline, and $\pi_b$ is the share of time users spend at $b$. With $x_{b'f}\in\{0,1\}$ indicating that SBS $b'$ stores file $f$, the placement maximizes
 \begin{equation}
 \sum_{b}\pi_b\sum_{f}p_f\Big[1-\prod_{b'}\big(1-x_{b'f}W_{bb'}\big)\Big],
 \label{eq:maobj}
 \end{equation}
-treating visits as independent, until every cache is full. $\mathbf{W}$ and $\pi$ are estimated from an independent run of the same model, as an operator would learn them from history. The scheme is an uncoded relative of the helper placement in~\cite{poularakis2013exploiting}.
-\item \emph{LRU}: each SBS runs least-recently-used replacement on the requests it receives and serves only users currently associated with it.
+the hit probability when visits are treated as independent, subject to $\sum_f x_{b'f}=C$ at every SBS. Each greedy step adds the (SBS, file) pair with the largest marginal gain. The objective is monotone and submodular and the cache sizes form a partition matroid, so the greedy placement achieves at least half of the optimum~\cite{fisher1978analysis}. $\mathbf{W}$ and $\boldsymbol{\pi}$ are estimated from an independent run of the same model, as an operator would learn them from history. The scheme is an uncoded relative of the helper placement in~\cite{poularakis2013exploiting}.
+\item \emph{MA-blend}: half of every cache holds the $C/2$ most popular files and the other half is filled greedily by~\eqref{eq:maobj}; a hedge against a wrong $\mathbf{W}$.
+\item \emph{Probabilistic (Prob)}: every SBS stores file $f$ with probability $q_f$, chosen to maximize $\sum_f p_f[1-(1-q_f)^k]$ subject to $\sum_f q_f=C$, where $k$ is the mean reach (the number of SBSs a user can be served by before the deadline). It uses one mobility statistic instead of the whole matrix $\mathbf{W}$, and each SBS draws exactly $C$ files with the scheme of~\cite{blaszczyszyn2015optimal}.
+\item \emph{LRU} and \emph{LFU}: reactive caches at every SBS, updated by the requests that SBS receives (least recently used and least frequently used replacement). We also report LRU served only from the SBS of the request instant (\emph{LRU-serving}), the rule of most reactive-caching studies.
 \end{itemize}
 D2D caches keep the fixed popularity-proportional placement, so that changes in D2D offloading come from mobility alone. We report the snapshot and effective hit ratios of Section~\ref{subsec:metrics} and the D2D offloading ratio.
 
-\emph{Statistics.} Each configuration runs for one measured hour with 10 independent seeds; the model-mismatch and mixed-population experiments use 5. Figures show the mean with 95\% confidence intervals; the half-width is at most 0.006 for every hit and offloading ratio. Every run discards a 2000~s warm-up. Without it and with speeds in $(0,2v]$~\cite{yoon2003rwp}, our RWP at $v=5$~m/s slowed from 2.4 to 1.3~m/s over four hours and its D2D offloading drifted by up to 0.04 (three seeds); with a positive minimum speed and the warm-up it stays at 3.6~m/s.
+\emph{Statistics.} Each configuration runs for one measured hour with 10 independent seeds. Figures show the mean with 95\% confidence intervals; the half-width is at most 0.006 for every hit and offloading ratio. Every run discards a 2000~s warm-up. Without it and with speeds in $(0,2v]$~\cite{yoon2003rwp}, our RWP at $v=5$~m/s slowed from 2.4 to 1.3~m/s over four hours and its D2D offloading drifted by up to 0.04 (three seeds); with a positive minimum speed and the warm-up it stays at 3.6~m/s.
 
 \subsection{Measured Mobility}
 \label{subsec:res-measured}
@@ -75,24 +77,24 @@ Model & Speed & Sojourn & Handover & Contact & Inter- & Reach \\
  & (m/s) & (s) & (per h) & (s) & contact (s) & \\
 \hline
 \multicolumn{7}{l}{\emph{$v=1$~m/s (walking)}} \\
-Random walk & 1.00 & 160.3 & 18.0 & 62.3 & 256 & 1.16 \\
-RWP & 0.86 & 185.5 & 18.9 & 66.1 & 1192 & 1.22 \\
-Gauss-Markov & 1.00 & 147.6 & 19.9 & 59.2 & 211 & 1.16 \\
-Markov cell & 1.00 & 258.9 & 13.7 & 62.8 & 703 & 1.16 \\
-Manhattan & 1.00 & 243.9 & 14.2 & 93.8 & 921 & 1.16 \\
-L\'evy walk & 0.49 & 291.3 & 8.9 & 96.6 & 302 & 1.10 \\
+Random walk & 1.00 & 189.4 & 18.0 & 62.3 & 256 & 1.16 \\
+RWP & 0.86 & 180.5 & 18.9 & 66.1 & 1192 & 1.22 \\
+Gauss-Markov & 1.00 & 172.8 & 19.9 & 59.2 & 211 & 1.16 \\
+Markov cell & 1.00 & 245.5 & 13.7 & 62.8 & 703 & 1.16 \\
+Manhattan & 1.00 & 212.1 & 16.0 & 90.9 & 895 & 1.19 \\
+L\'evy walk & 0.83 & 223.3 & 15.1 & 68.7 & 411 & 1.16 \\
 \multicolumn{7}{l}{\emph{$v=10$~m/s (urban driving)}} \\
-Random walk & 9.96 & 19.8 & 181.2 & 6.3 & 540 & 2.40 \\
-RWP & 5.97 & 27.5 & 130.3 & 8.1 & 635 & 2.14 \\
+Random walk & 9.96 & 19.8 & 181.2 & 6.4 & 540 & 2.40 \\
+RWP & 5.97 & 27.4 & 130.3 & 8.1 & 635 & 2.14 \\
 Gauss-Markov & 9.98 & 18.9 & 189.6 & 6.1 & 483 & 2.29 \\
-Markov cell & 9.86 & 26.3 & 136.4 & 6.4 & 464 & 2.30 \\
-Manhattan & 10.00 & 25.0 & 143.7 & 9.5 & 644 & 2.54 \\
-L\'evy walk & 0.89 & 180.1 & 16.1 & 45.5 & 224 & 1.16 \\
+Markov cell & 9.86 & 26.2 & 136.4 & 6.5 & 464 & 2.30 \\
+Manhattan & 10.00 & 22.4 & 159.9 & 9.6 & 607 & 2.70 \\
+L\'evy walk & 3.30 & 58.6 & 60.4 & 13.9 & 335 & 1.42 \\
 \hline
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:stats} reports the measured statistics at two nominal speeds: 1~m/s, close to walking, and 10~m/s, a typical urban driving speed. The columns are the mean speed including pauses, the mean sojourn time in a cell, the handover rate, the mean contact and inter-contact durations of a user pair, and the \emph{reach}: the mean number of distinct SBSs with which a user, at a random instant, stays for at least $D_s$ within the next $T_d$. At walking speed every model keeps a user in its cell for two to five minutes, longer than the 60~s deadline, so the reach is about 1.2 and a user rarely gets a second cache before the deadline. At 10~m/s the sojourn drops to 19 to 27~s and the reach rises to between 2.1 and 2.5 for all models except the L\'evy walk, whose heavy-tailed pauses keep its mean speed below 1~m/s at every nominal speed. At the same nominal speed the models still differ: at 1~m/s the mean inter-contact time ranges from 211~s (Gauss-Markov) to 1192~s (RWP), and RWP users move more slowly on average than the nominal speed because of their pauses and their speed draw. The spatial distribution also differs. RWP users concentrate near the center~\cite{bettstetter2004rwp}: at 2~m/s, 18.6\% of user-time falls in the central 300~m $\times$ 300~m square, which is 9\% of the area. With the steering rule of Table~\ref{tab:params}, Gauss-Markov users avoid the border at low speed and occupy it uniformly at 20~m/s.
+Table~\ref{tab:stats} reports the measured statistics at two nominal speeds: 1~m/s, close to walking, and 10~m/s, a typical urban driving speed. The columns are the mean speed including pauses, the mean sojourn time in a cell (the measured hour divided by the number of cell visits, so that visits cut by the start or end of the hour are not dropped), the handover rate, the mean contact and inter-contact durations of a user pair, and the \emph{reach}: the mean number of distinct SBSs with which a user, at a random instant, stays for at least $D_s$ within the next $T_d$. At walking speed every model keeps a user in its cell for about three to four minutes, longer than the 60~s deadline, so the reach is about 1.2 and a user rarely gets a second cache before the deadline. At 10~m/s the sojourn drops to 19 to 27~s and the reach rises to between 2.1 and 2.7 for all models except the L\'evy walk. Its pauses, fitted to measured walks~\cite{rhee2011levy}, keep its mean speed at 3.3~m/s and its reach at 1.42. At the same nominal speed the models still differ: at 1~m/s the mean inter-contact time ranges from 211~s (Gauss-Markov) to 1192~s (RWP), and RWP users move more slowly on average than the nominal speed because of their pauses and their speed draw. The spatial distribution also differs. RWP users concentrate near the center~\cite{bettstetter2004rwp}: at 2~m/s, 18.6\% of user-time falls in the central 300~m $\times$ 300~m square, which is 9\% of the area. With the steering rule of Table~\ref{tab:params}, Gauss-Markov users avoid the border at low speed and occupy it uniformly at 20~m/s.
 
 None of these models is fitted to measured traces, and in all of them except the static model and the L\'evy walk every user keeps moving. Measured human mobility is different: most people spend most of their time at a few locations~\cite{gonzalez2008understanding}. The benchmark therefore shows how the models differ under common conditions; it does not predict the gain of a real network. Section~\ref{subsec:mixed} takes one step toward realism with a population in which most users are static.
 
@@ -102,19 +104,50 @@ None of these models is fitted to measured traces, and in all of them except the
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_sbs_hit.pdf}
-\caption{SBS caching. (a)--(c) Hit ratios against travel speed, mean of 10 seeds with 95\% confidence intervals; the dotted line is MPC (0.420).}
+\caption{SBS caching. (a)--(c) Hit ratios against travel speed, mean of 10 seeds with 95\% confidence intervals; the dotted line is MPC (0.420). In (c) LRU may deliver from any cell, as the placements in (a).}
 \label{fig:sbs}
 \end{figure*}
 
 \emph{Replication makes the gain immune to handovers.} Under MPC every SBS holds the same files, so any 10~s stay with any SBS completes the delivery. Its effective hit ratio is 0.418 to 0.420 under all models and speeds.
 
-\emph{Diversity turns mobility into gain.} At 0.5~m/s the mobility-aware placement performs like MPC under every model (0.420 to 0.422). At 20~m/s its effective hit ratio is 0.522 under the Manhattan model, 0.505 under the Markov cell model, 0.501 under the random walk and 0.481 under Gauss-Markov, gains of 24.3\%, 20.4\%, 19.4\% and 15.1\% over MPC (Fig.~\ref{fig:sbs}a). Under RWP the gain peaks at 8.9\% at 10~m/s and falls to 6.4\% at 20~m/s; under the L\'evy walk it never exceeds 0.7\%.
+\begin{table}[t]
+\centering
+\caption{Caching policies at $v=10$~m/s, mean of 10 seeds. Every policy except LRU-s is judged by the same any-cell rule. Static users give 0.420 (MPC, MA, blend, Prob), 0.239 (LRU, LRU-s) and 0.265 (LFU), with a delay of 10~s.}
+\label{tab:policies}
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{lccccccc}
+\hline
+Model & MPC & MA & Blend & Prob & LRU & LFU & LRU-s \\
+\hline
+\multicolumn{8}{l}{\emph{Effective hit ratio}} \\
+Random walk & .420 & .481 & .468 & .463 & .351 & .363 & .142 \\
+RWP & .420 & .457 & .453 & .447 & .334 & .351 & .167 \\
+Gauss-Markov & .420 & .476 & .463 & .457 & .343 & .357 & .141 \\
+Markov cell & .420 & .483 & .469 & .458 & .345 & .359 & .158 \\
+Manhattan & .420 & .506 & .483 & .476 & .372 & .380 & .143 \\
+L\'evy walk & .420 & .429 & .429 & .423 & .275 & .293 & .209 \\
+\multicolumn{8}{l}{\emph{Mean time to complete a hit (s)}} \\
+Random walk & 12.5 & 18.2 & 16.4 & 18.2 & 21.0 & 20.1 & 10.0 \\
+RWP & 11.8 & 15.7 & 14.8 & 16.3 & 19.8 & 18.7 & 10.0 \\
+Gauss-Markov & 12.8 & 18.2 & 16.4 & 17.9 & 21.0 & 19.9 & 10.0 \\
+Markov cell & 11.8 & 17.6 & 15.5 & 16.9 & 20.3 & 18.9 & 10.0 \\
+Manhattan & 12.1 & 19.4 & 16.9 & 18.8 & 21.5 & 20.4 & 10.0 \\
+L\'evy walk & 10.8 & 12.1 & 12.0 & 11.7 & 14.7 & 13.9 & 10.0 \\
+\hline
+\end{tabular}
+\end{table}
 
-\emph{Reach explains most of the spread.} Fig.~\ref{fig:predict}a plots the gain of every model and speed against the reach. The correlation is 0.98, and for all moving models except RWP the gain grows by about 10.4\% for each additional SBS within reach. Nominal speed does not order the points; the L\'evy walk at 20~m/s has the reach (1.16) and the gain (0.7\%) of the other models at 1~m/s. RWP falls below the line. At 5~m/s it has the highest reach of all models (1.81) but a lower gain (6.2\%) than every model except the L\'evy walk (Fig.~\ref{fig:predict}a). Its users concentrate in the center, so the cells they reach are mostly the same central cells: 56\% of the off-diagonal reach of $\mathbf{W}$ points to the central nine cells, against 38\% to 46\% for the other moving models (mean of 10 seeds). A central cache serves users from several neighbors and cannot complement each of them, so the reach of RWP buys less diversity. The gain therefore depends on how many caches a user reaches and on how evenly those caches are shared.
+\emph{Diversity turns mobility into gain.} At 0.5~m/s the mobility-aware placement performs like MPC under every model (0.420 to 0.422). At 20~m/s its effective hit ratio is 0.543 under the Manhattan model, 0.505 under the Markov cell model, 0.501 under the random walk and 0.481 under Gauss-Markov, gains of 29.4\%, 20.4\%, 19.4\% and 15.1\% over MPC (Fig.~\ref{fig:sbs}a). Under RWP the gain peaks at 8.9\% at 10~m/s and falls to 6.4\% at 20~m/s; under the L\'evy walk it never exceeds 2.2\%. The gain costs delay, because a hit that relies on a later cell completes later. At 10~m/s under the random walk the hits of the mobility-aware placement complete after 18.2~s on average, against 12.5~s for MPC (Table~\ref{tab:policies}). The two other proactive placements sit on the same trade-off: the blend, which fills half of each cache with the most popular files, gives 0.468 with 16.4~s, and the probabilistic placement~\cite{blaszczyszyn2015optimal} gives 0.463 with 18.2~s.
 
-\emph{The snapshot metric reverses the conclusion.} The snapshot hit ratio of the same placement falls below MPC as speed grows, to 0.326 under the Manhattan model at 20~m/s, 22.3\% below MPC (Fig.~\ref{fig:sbs}b). A paper that reported only the snapshot ratio would conclude that the mobility-aware placement is worse than MPC, while the effective ratio shows it is 24.3\% better. The snapshot ratio counts only the cache at the request instant, so it penalizes a placement that relies on the next cells for the files it does not hold.
+\emph{Reach predicts the gain better than speed does.} Fig.~\ref{fig:predict}a plots the gain of every model and speed against the reach. The correlation is 0.98, and for all moving models except RWP the gain grows by about 10.4\% for each additional SBS within reach. We compared five candidate predictors by the $R^2$ of a straight-line fit and by the error when the line is fitted without one model and used to predict that model. The reach gives $R^2=0.967$ and a leave-one-model-out error of 1.6 percentage points; the measured mean speed gives 0.844 and 3.5 points, the probability of staying at least $D_s$ in the current cell 0.859 and 3.3, the handover rate 0.784 and 4.1, and the logarithm of the sojourn time 0.728 and 4.5. Speed does not explain the spread even when it is measured rather than nominal: the four models whose measured speed is 10~m/s give gains from 13.3\% (Gauss-Markov) to 20.6\% (Manhattan), and at a measured 5~m/s the gains range from 6.8\% to 11.9\%. The L\'evy walk at a nominal 20~m/s has the reach (1.42) and the gain (1.8\%) of the other models at 2~m/s.
 
-\emph{Reactive caching at the serving cell loses deliveries to handovers.} LRU serves a user only from the cell it is in at the request instant. Its effective hit ratio drops from 0.239 for static users to between 0.063 (random walk) and 0.146 (RWP) at 20~m/s, and stays at 0.227 under the L\'evy walk (Fig.~\ref{fig:sbs}c). Its snapshot ratio stays between 0.235 and 0.240 throughout, and the product of the snapshot ratio and the probability that a user stays at least $D_s$ in its current cell reproduces the effective ratio within 0.003 for every model and speed (Fig.~\ref{fig:predict}b). The loss is thus the interruption mechanism of Section~\ref{subsec:mech-interrupt}, and it is set by one sojourn statistic.
+\emph{How evenly the caches are shared also matters.} RWP falls below the line of Fig.~\ref{fig:predict}a. At 10~m/s its reach (2.14) is close to that of Gauss-Markov (2.29), but its gain is 8.9\% against 13.3\%. Its users concentrate in the center, so the cells they reach are mostly the same central cells: 56\% of the off-diagonal reach of $\mathbf{W}$ points to the central nine cells, against 39\% to 46\% for the other moving models (5~m/s, mean of 10 seeds). A central cache serves users from several neighbors and cannot complement each of them, so the reach of RWP buys less diversity. To separate the two effects, we compare each gain with an \emph{ideal-diversity reference}: the gain a single user would see if the reach times $C$ distinct files it can use were the most popular ones. Over the speeds of 5~m/s and above, the mobility-aware placement achieves 55\% of this reference under the Manhattan model, 49\% under the Markov cell model, 44\% under the random walk, 41\% under Gauss-Markov, 29\% under RWP and 17\% under the L\'evy walk (Fig.~\ref{fig:predict}b). Reach sets how much diversity a user could use; how the caches are shared among users sets how much of it a single placement can deliver.
+
+\emph{The snapshot metric reverses the conclusion.} The snapshot hit ratio of the same placement falls below MPC as speed grows, to 0.317 under the Manhattan model at 20~m/s, 24.4\% below MPC (Fig.~\ref{fig:sbs}b). A paper that reported only the snapshot ratio would conclude that the mobility-aware placement is worse than MPC, while the effective ratio shows it is 29.4\% better. The snapshot ratio counts only the cache at the request instant, so it penalizes a placement that relies on the next cells for the files it does not hold.
+
+\emph{Whether reactive caching gains depends on the delivery rule.} Judged by the same any-cell rule as the proactive placements, LRU also gains from mobility: its effective hit ratio rises from 0.239 for static users to between 0.324 (RWP) and 0.421 (Manhattan) at 20~m/s, and LFU rises from 0.265 to between 0.339 and 0.431 (Fig.~\ref{fig:sbs}c). Each LRU cache holds the recent requests of the users passing through its cell, so neighboring caches differ and a moving user sees more distinct files. Both stay below MPC, because a reactive cache spends space on files requested once. Many papers instead let a reactive cache serve a request only from the cell where it was made; we call this LRU-s. Under that rule the effective ratio falls from 0.239 to between 0.061 (Manhattan) and 0.146 (RWP) at 20~m/s, and to 0.203 under the L\'evy walk. Its snapshot ratio stays between 0.235 and 0.240, and the product of the snapshot ratio and the probability that a user stays at least $D_s$ in its current cell reproduces its effective ratio within 0.003 for every model and speed. The loss is then the interruption mechanism of Section~\ref{subsec:mech-interrupt}. The same LRU caches thus gain or lose with mobility depending on the delivery rule a paper assumes, and the rule should be stated with the result.
 
 \subsection{D2D Caching}
 \label{subsec:res-d2d}
@@ -126,30 +159,30 @@ None of these models is fitted to measured traces, and in all of them except the
 \label{fig:d2d}
 \end{figure*}
 
-Fig.~\ref{fig:d2d}a--c reproduces the three conclusions found in the literature, in one setting, by changing only the transfer time. \emph{Short transfers: mobility helps.} With $D_d=2$~s, offloading grows with speed under every moving model, from 0.158 for static users to between 0.432 (Manhattan) and 0.486 (Markov cell) at 20~m/s; the L\'evy walk reaches only 0.207. This agrees with the renewal-model result that offloading increases with speed~\cite{wang2018exploiting}.
+Fig.~\ref{fig:d2d}a--c reproduces the three conclusions found in the literature, in one setting, by changing only the transfer time. \emph{Short transfers: mobility helps.} With $D_d=2$~s, offloading grows with speed under every moving model, from 0.158 for static users to between 0.433 (RWP) and 0.486 (Markov cell) at 20~m/s; the L\'evy walk reaches only 0.294. This agrees with the renewal-model result that offloading increases with speed~\cite{wang2018exploiting}.
 
-\emph{Long transfers: mobility hurts.} With $D_d=30$~s, offloading falls with speed and, for every model except the L\'evy walk, drops to between 0.084 and 0.096 at 20~m/s, below the static network. At that speed contacts last 3 to 5~s on average. This agrees with the link-lifetime result that higher mobility lowers the success probability~\cite{jarray2016mobility}.
+\emph{Long transfers: mobility hurts.} With $D_d=30$~s, offloading falls with speed and drops below the static network under every model: to between 0.084 and 0.096 at 20~m/s, and to 0.117 under the L\'evy walk. At that speed contacts last 3 to 5~s on average. This agrees with the link-lifetime result that higher mobility lowers the success probability~\cite{jarray2016mobility}.
 
-\emph{Medium transfers: the effect is non-monotone.} With $D_d=10$~s, offloading under every model except the L\'evy walk rises to between 0.236 and 0.261 at 5~m/s, where the mean contact lasts 12 to 20~s, and falls to between 0.124 and 0.161 at 20~m/s. Wang \emph{et al.} found a non-monotone dependence on speed in the optimal placement~\cite{wang2017mobility}; here it appears in the offloading ratio of a fixed placement.
+\emph{Medium transfers: the effect is non-monotone.} With $D_d=10$~s, offloading under every model except the L\'evy walk rises to between 0.236 and 0.272 at 5~m/s, where the mean contact lasts 12 to 20~s, and falls to between 0.124 and 0.173 at 20~m/s. Wang \emph{et al.} found a non-monotone dependence on speed in the optimal placement~\cite{wang2017mobility}; here it appears in the offloading ratio of a fixed placement.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_predict.pdf}
-\caption{What predicts the outcome, one point per model and speed. (a) Gain of the mobility-aware placement over MPC against the measured reach; the dotted reference line is fitted through the origin to all moving models except RWP. (b) Effective hit ratio of LRU against the probability that a user stays at least $D_s$ in the cell where it requests; the line is the LRU snapshot hit ratio (0.239) times that probability. (c) D2D offloading ratio of all 210 configurations (seven models, six speeds, five transfer times) against the usable-contact probability $g(D_d)$ of~\eqref{eq:gdd}; the solid line is the prediction~\eqref{eq:d2dpred}.}
+\caption{What predicts the outcome, one point per model and speed. (a) Gain of the mobility-aware placement over MPC against the measured reach; the dotted line is fitted through the origin to all moving models except RWP, and the dashed line is the ideal-diversity reference. (b) The same gain against the ideal-diversity reference, for the main sweep and for the runs that vary the cell size, the deadline, $D_s$ and the other parameters of Table~\ref{tab:params}; the dotted lines mark 25\% and 50\% of the reference. (c) Share of requests served by peers in all 210 D2D configurations (seven models, six speeds, five transfer times), predicted by~\eqref{eq:d2dpred} with the usable-contact probability $g(D_d)$ of~\eqref{eq:gdd} against the simulation, log scale; the line is equality.}
 \label{fig:predict}
 \end{figure*}
 
-\emph{One contact statistic predicts the offloading ratio.} These three regimes follow from a single quantity. Let $h_l$ be the number of contacts of length $l$ seconds per user pair over a period of $T$ seconds. If contacts form a stationary sequence, the probability that a pair offers at least $D_d$ consecutive seconds of contact within a window of $T_d$ seconds that starts at a random instant is approximately
+\emph{One contact statistic predicts the offloading ratio.} These three regimes follow from a single quantity. Let $h_l$ be the number of contacts of length $l$ seconds per user pair over a measured period of $T_{\mathrm{m}}$ seconds, in slots of one second, and let $D_d\le T_d$. If contacts form a stationary sequence, the probability that a pair offers at least $D_d$ consecutive seconds of contact within a window of $T_d$ seconds that starts at a random instant is approximately
 \begin{equation}
-g(D_d)=\frac{1}{T}\sum_{l\ge D_d} h_l\,\big[(l-D_d+1)+(T_d-D_d)\big].
+g(D_d)=\frac{1}{T_{\mathrm{m}}}\sum_{l\ge D_d} h_l\,\big[(l-D_d+1)+(T_d-D_d)\big].
 \label{eq:gdd}
 \end{equation}
-The first term counts windows that open during a contact with at least $D_d$ seconds left; the second counts contacts long enough that start early enough in the window. Let $q_f$ be the probability that a user caches file $f$. If the $U-1$ other users act independently, the offloading ratio is
+For a contact of length $l\ge D_d$, the first term counts the window starts that fall inside the contact with at least $D_d$ seconds of it remaining; the second counts the $T_d-D_d$ window starts that precede the contact closely enough for its first $D_d$ seconds to fit before the window closes. Windows that overlap two usable contacts are counted twice, so~\eqref{eq:gdd} overestimates $g$ when usable contacts are frequent. Let $q_f$ be the probability that a user caches file $f$. If the $U-1$ other users act independently, the offloading ratio is
 \begin{equation}
 \rho=\sum_f p_f\Big[q_f+(1-q_f)\big(1-(1-g\,q_f)^{U-1}\big)\Big].
 \label{eq:d2dpred}
 \end{equation}
-For static users $g$ is the fraction of pairs in range. We computed $g$ from the contact histogram of each run and compared~\eqref{eq:d2dpred} with the simulated ratio. Over the 210 configurations the mean absolute error is 0.004, 90\% of the errors are below 0.01, and the largest is 0.027, for the Markov cell model at 20~m/s with $D_d=2$~s, where many concurrent contacts make the independence assumption optimistic. All configurations fall close to one curve (Fig.~\ref{fig:predict}c): once $g(D_d)$ is known, the model and the speed add little further information.
+For static users $g$ is the fraction of pairs in range. We computed $g$ from the contact histogram of each run and compared~\eqref{eq:d2dpred} with the simulated ratio. Over the 210 configurations the mean absolute error is 0.005, 90\% of the errors are below 0.011, and the largest is 0.035, for the L\'evy walk at 20~m/s with $D_d=2$~s, where long pauses keep groups of users together and make the independence assumption optimistic. Part of the offloading ratio, 0.082, comes from the user's own cache and needs no prediction, so Fig.~\ref{fig:predict}c compares the share served by peers: its median relative error is 2.7\% and its mean 3.5\%. The prediction also holds out of sample. With $g$ measured on one seed and used to predict the next, the mean absolute error per run is 0.008, against 0.007 in sample. For comparison, ignoring peers gives an error of 0.116, using the static ratio 0.058, and a regression of the offloading ratio on speed and $D_d$, fitted without the model it predicts, 0.025. Once $g(D_d)$ is known, the model and the speed add little further information.
 
 Equation~\eqref{eq:gdd} also explains the crossover. For a short transfer, $g$ is close to the contact rate times $T_d$ and grows with speed. For a long one, only contacts longer than $D_d$ count, and their number falls as speed shortens contacts. The L\'evy walk is flat because its long pauses keep contacts long at every speed, and RWP gives the highest offloading among the moving models at low speed because its central concentration raises the contact rate. To this approximation, a mobility model affects D2D caching through its contact-length distribution, which can be measured from a trace and reported in a paper.
 

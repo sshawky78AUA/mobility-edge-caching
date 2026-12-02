@@ -9,7 +9,4 @@
 \node[fam, below=of r] (m) {\textbf{Structured}\\ Cell DTMC, Manhattan grid, freeway};
 \node[fam, below=of m] (c) {\textbf{Contact-based}\\ Inter-contact, renewal, link lifetime};
 \node[fam, below=of c] (t) {\textbf{Trace-driven}\\ GPS, taxi and WiFi traces, SUMO};
-\draw[-{Latex[length=2mm]}, thick] ([xshift=0.3cm]s.north east) -- ([xshift=0.3cm]t.south east);
-\node[font=\scriptsize, align=left, anchor=west] at ([xshift=0.45cm]s.north east |- r.center) {more\\realism};
-\node[font=\scriptsize, align=left, anchor=west] at ([xshift=0.45cm]s.north east |- c.center) {less\\tractable};
 \end{tikzpicture}

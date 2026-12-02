@@ -42,7 +42,7 @@ The surveyed papers measure the caching gain as a hit ratio or hit probability, 
 
 For a mobile user, the hit ratio needs care. Let a request for file $f$ arrive at time $t$ from a user associated with cache $b(t)$, and let $\mathcal{X}_b$ be the set of files stored at $b$. The \emph{snapshot hit ratio} counts the request as a hit when $f\in\mathcal{X}_{b(t)}$. A file takes time to deliver, though. If the delivery needs $D$ seconds of uninterrupted connection and must finish within a deadline $T_d$, the request succeeds from caches only when, for some $s\in[t,t+T_d-D]$,
 \begin{equation}
-f\in\mathcal{X}_{b(s)} \quad\text{and}\quad b(\tau)=b(s)\ \ \forall\,\tau\in[s,s+D].
+f\in\mathcal{X}_{b(s)} \quad\text{and}\quad b(r)=b(s)\ \ \forall\,r\in[s,s+D].
 \label{eq:effhit}
 \end{equation}
 We call the fraction of requests that satisfy~\eqref{eq:effhit} the \emph{effective hit ratio}. The two ratios coincide for a static user. For a moving user they can differ in either direction: a handover can cut a delivery short, and a visit to a second cache can complete a request that the first cache missed. The same distinction applies to D2D, where $b(s)$ is replaced by a peer in range. Section~\ref{sec:benchmark} reports both ratios, because a paper that reports only the snapshot ratio cannot show how mobility affects delivery.

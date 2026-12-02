@@ -1,0 +1,17 @@
+model,measured_speed,gain
+gaussmarkov,1.0,0.5
+gaussmarkov,5.0,6.8
+gaussmarkov,10.0,13.35
+levy,1.0,0.61
+manhattan,1.0,0.86
+manhattan,5.0,11.93
+manhattan,10.0,20.56
+manhattan,20.0,29.39
+markovcell,1.0,0.65
+markovcell,5.0,8.92
+markovcell,10.0,15.27
+randwalk,1.0,0.46
+randwalk,5.0,8.07
+randwalk,10.0,14.58
+rwp,1.0,1.15
+rwp,5.0,7.95

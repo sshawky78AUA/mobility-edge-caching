@@ -69,16 +69,43 @@ for v = P.mismatch_speeds
   fprintf('%-14s', 'MPC'); fprintf(' %6.3f', mean(M.Hmpc, 2)); fprintf('\n');
 end
 
-% Table VIII: mixed population
+% Table VIII: mixed population (static share P.mix_static, the rest random walk)
 f = fullfile(P.outdir, 'mixed.mat');
 if exist(f, 'file')
-  M = load(f); r = M.rows;
-  fprintf('\nTable VIII: %g%% static users, the rest random walk\n%6s %7s %12s %14s %7s\n', ...
-          100 * M.P.mix_static, 'v', 'MPC', 'MA (mix)', 'MA (movers)', 'LRU');
-  for v = unique(r(:,1)).'
-    m = mean(r(r(:,1) == v, 3:6), 1);
-    fprintf('%6g %7.3f %12.3f %14.3f %7.3f\n', v, m);
+  M = load(f); r = M.rows;                     % share, v, seed, 7 policies, MA(movers), D2D
+  fprintf('\nTable VIII: %g%% static users, the rest random walk (mean, and paired difference to MPC with 95%% CI)\n', 100 * r(1,1));
+  fprintf('%6s %7s %26s %26s %26s %26s %7s\n', 'v', 'MPC', 'MA (mix)', 'MA (movers)', 'Blend', 'Prob', 'LRU');
+  for v = unique(r(:,2)).'
+    k = r(:,2) == v; n = sum(k); t = tinv95(n - 1);
+    mpc = r(k, 4);
+    cols = [r(k,5), r(k,11), r(k,9), r(k,10)];   % MA mix, MA movers, blend, prob
+    fprintf('%6g %7.3f', v, mean(mpc));
+    for c = 1:4
+      d = cols(:,c) - mpc;
+      fprintf('  %.3f (%+.4f +- %.4f)', mean(cols(:,c)), mean(d), t * std(d) / sqrt(n));
+    end
+    fprintf(' %7.3f\n', mean(r(k,6)));
+  end
+end
+
+% Policies side by side (effective hit ratio / mean delivery delay of hits)
+if isfield(A, 'policies')
+  for v = P.table_speeds
+    vi = find(abs(Q.speeds - v) < 1e-9, 1);
+    if isempty(vi), continue; end
+    fprintf('\nPolicies at %g m/s: effective hit ratio / delay of hits (s)\n%-14s', v, 'Model');
+    fprintf(' %15s', A.policies{:}); fprintf('\n');
+    for mi = 1:nm
+      fprintf('%-14s', Q.names{mi});
+      fprintf('   %.3f / %5.1f', [squeeze(A.eff(mi,vi,:)).'; squeeze(A.delay(mi,vi,:)).']);
+      fprintf('\n');
+    end
   end
 end
 fprintf('\n');
+end
+
+function t = tinv95(df)
+tab = [12.706 4.303 3.182 2.776 2.571 2.447 2.365 2.306 2.262 2.228];
+if df < 1, t = NaN; elseif df <= numel(tab), t = tab(df); else, t = 1.96; end
 end

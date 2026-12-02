@@ -12,6 +12,26 @@ for u = 1:P.U
 end
 if isempty(soj), st.mean_sojourn = NaN; else, st.mean_sojourn = mean(soj); end
 st.handovers_per_hour = nho / P.U * 3600 / T;
+% Sojourn counted over all stays, including those cut by the start or end of
+% the period (total time / number of stays); unbiased for slow movement, and
+% equal to 3600 / handover rate when handovers are frequent
+st.mean_sojourn_all = P.U * T / (nho + P.U);
+% Unpredictability of movement: conditional entropy (bits) of the next cell
+% given the current one, over all handovers
+Tc = zeros(P.nSBS);
+for u = 1:P.U
+  vv = run_lengths(S(u, 1:T));
+  if numel(vv) > 1
+    Tc = Tc + accumarray([vv(1:end-1)', vv(2:end)'], 1, [P.nSBS P.nSBS]);
+  end
+end
+rs = sum(Tc, 2);
+if sum(rs) == 0
+  st.next_cell_entropy = NaN;
+else
+  Pr = Tc ./ max(rs, 1); H = -sum(Pr .* log2(Pr + (Pr == 0)), 2);
+  st.next_cell_entropy = sum(rs .* H) / sum(rs);
+end
 % D2D contacts on a random set of pairs
 set_seed(50000 + seed);
 npair = 3000;

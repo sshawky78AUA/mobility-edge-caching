@@ -9,12 +9,12 @@ Caching popular content close to users is a standard way to cut backhaul traffic
 
 User mobility breaks this assumption on two time scales. Over the time scale of cache placement, a moving user visits several caches and can therefore reach the union of their contents. Over the time scale of delivery, it may leave a cell, or lose contact with a peer, before the file has arrived. The literature models this movement in five broad ways (Section~\ref{sec:models}): as a static snapshot with a random displacement~\cite{krishnan2017mobility}, as synthetic random motion such as random walks~\cite{hosny2019performance}, as structured motion over cells or streets~\cite{poularakis2013exploiting,ozfatura2020mobility,alnagar2019city}, as a contact process between devices~\cite{wang2017mobility,wang2018exploiting}, or through recorded traces~\cite{chen2017sky,choi2023deep}. Under these models, studies disagree on whether mobility raises the caching gain~\cite{wang2018exploiting} or lowers it~\cite{jarray2016mobility}.
 
-The disagreement cannot be settled from the published results, because each study fixes its own model, policy, delivery requirement and metric. Of the 24 caching studies we coded (Section~\ref{sec:problems}), only 9 vary a mobility parameter in their evaluation, and none tests a placement under a mobility model other than the one it was designed for. Mobile ad hoc networking faced the same problem more than two decades ago, when Camp \emph{et al.}~\cite{camp2002survey} showed that the choice of mobility model alone changed the reported routing performance. Edge caching has had no such comparison.
+The disagreement cannot be settled from the published results, because each study fixes its own model, policy, delivery requirement and metric. Of the 24 caching studies we coded (Section~\ref{sec:problems}), only 9 vary a mobility parameter in their evaluation, and none tests a placement under a mobility model other than the one it was designed for. Mobile ad hoc networking faced the same problem more than two decades ago. Camp \emph{et al.}~\cite{camp2002survey} showed that the choice of mobility model alone changed the reported routing performance, and the IMPORTANT framework of Bai \emph{et al.}~\cite{bai2003important} measured mobility metrics that explain routing performance across models. Among the caching studies we coded, none makes such a comparison.
 
 \subsection{Related Surveys}
 \label{subsec:related}
 
-Table~\ref{tab:surveys} lists the surveys closest to ours, in three groups. Surveys of wireless and edge caching~\cite{bastug2014living,wang2017survey,li2018survey,paschos2018role,yao2019mobile,shuja2021applying}, including those on vehicular~\cite{dziyauddin2021computation} and UAV caching~\cite{duong2022uav}, cover placement, delivery and learning, and treat mobility as one consideration among many. Wang \emph{et al.}~\cite{wang2016framework} identify the properties of user mobility that matter for caching and Bui \emph{et al.}~\cite{bui2017survey} review mobility prediction, but neither compares models. Surveys of mobility models~\cite{camp2002survey,hess2016datadriven,solmaz2019survey,waqas2020survey} compare models for routing or for realism, without a caching decision. None of these surveys measures how the choice of mobility model changes the caching gain under common conditions, which is the subject of this survey.
+Table~\ref{tab:surveys} lists the surveys closest to ours, in three groups. Surveys of wireless and edge caching~\cite{bastug2014living,wang2017survey,li2018survey,paschos2018role,yao2019mobile,shuja2021applying,li2024tst,khan2024cluster}, including those on vehicular~\cite{dziyauddin2021computation}, UAV~\cite{duong2022uav} and social-aware caching~\cite{reissmirzaei2023iot}, cover placement, delivery and learning, and treat mobility as one consideration among many. Wang \emph{et al.}~\cite{wang2016framework} identify the properties of user mobility that matter for caching, Bui \emph{et al.}~\cite{bui2017survey} review mobility prediction, and Loutfi \emph{et al.}~\cite{loutfi2024rineng} review mobility management in edge computing, but none compares mobility models. Surveys and comparisons of mobility models~\cite{camp2002survey,bai2003important,hess2016datadriven,solmaz2019survey,waqas2020survey} compare models for routing or for realism, without a caching decision. None of these surveys measures how the choice of mobility model changes the caching gain under common conditions, which is the subject of this survey.
 
 \begin{table*}[t]
 \centering
@@ -22,30 +22,35 @@ Table~\ref{tab:surveys} lists the surveys closest to ours, in three groups. Surv
 \label{tab:surveys}
 \scriptsize
 \renewcommand{\arraystretch}{1.05}
-\begin{tabular}{llllll}
+\begin{tabularx}{\textwidth}{@{}lll>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xll@{}}
 \hline
-Work & Year & Scope & Mobility models reviewed & Effect on caching gain & Common comparison \\
+Work & Year & Venue & Scope & Mobility models reviewed & Effect on caching gain & Common comparison \\
 \hline
-\multicolumn{6}{l}{\emph{Wireless and edge caching}} \\
-\cite{bastug2014living} & 2014 & Proactive caching in 5G & -- & -- & No \\
-\cite{wang2017survey} & 2017 & Mobile edge computing and caching & -- & -- & No \\
-\cite{li2018survey} & 2018 & Caching in cellular networks & -- & -- & No \\
-\cite{paschos2018role} & 2018 & Role of caching in future networks & -- & -- & No \\
-\cite{yao2019mobile} & 2019 & Mobile edge caching & -- & -- & No \\
-\cite{shuja2021applying} & 2021 & Machine learning for edge caching & -- & -- & No \\
-\cite{dziyauddin2021computation} & 2021 & Vehicular edge offloading and caching & -- & -- & No \\
-\cite{duong2022uav} & 2022 & UAV caching & -- & -- & No \\
-\multicolumn{6}{l}{\emph{Mobility in caching and prediction}} \\
-\cite{wang2016framework} & 2016 & Mobility-aware caching framework & Spatio-temporal properties & Partly & No \\
-\cite{bui2017survey} & 2017 & Anticipatory mobile networking & Prediction methods & Partly & No \\
-\multicolumn{6}{l}{\emph{Mobility models}} \\
-\cite{camp2002survey} & 2002 & Mobility models for ad hoc networks & Synthetic & No (routing) & Routing, several models \\
-\cite{hess2016datadriven} & 2016 & Data-driven human mobility models & Data-driven & No & No \\
-\cite{solmaz2019survey} & 2019 & Human mobility models & Synthetic and data-driven & No & No \\
-\cite{waqas2020survey} & 2020 & Mobility-aware D2D communications & D2D models and traces & No & No \\
+\multicolumn{7}{l}{\emph{Wireless and edge caching}} \\
+\cite{bastug2014living} & 2014 & IEEE Commun.\ Mag. & Proactive caching in 5G & -- & -- & No \\
+\cite{wang2017survey} & 2017 & IEEE Access & Mobile edge computing and caching & -- & -- & No \\
+\cite{li2018survey} & 2018 & IEEE COMST & Caching in cellular networks & -- & -- & No \\
+\cite{paschos2018role} & 2018 & IEEE JSAC & Role of caching in future networks & -- & -- & No \\
+\cite{yao2019mobile} & 2019 & IEEE COMST & Mobile edge caching & -- & -- & No \\
+\cite{shuja2021applying} & 2021 & J.\ Netw.\ Comput.\ Appl. & Machine learning for edge caching & -- & -- & No \\
+\cite{dziyauddin2021computation} & 2021 & Comput.\ Netw. & Vehicular edge offloading and caching & -- & -- & No \\
+\cite{duong2022uav} & 2022 & Phys.\ Commun. & UAV caching & -- & -- & No \\
+\cite{reissmirzaei2023iot} & 2023 & Internet of Things & Social-aware edge caching & -- & -- & No \\
+\cite{li2024tst} & 2024 & Tsinghua Sci.\ Technol. & Edge caching: where, what, how & -- & -- & No \\
+\cite{khan2024cluster} & 2024 & Cluster Comput. & Content caching in MEC & -- & -- & No \\
+\multicolumn{7}{l}{\emph{Mobility in caching and prediction}} \\
+\cite{wang2016framework} & 2016 & IEEE Commun.\ Mag. & Mobility-aware caching framework & Spatio-temporal properties & Partly & No \\
+\cite{bui2017survey} & 2017 & IEEE COMST & Anticipatory mobile networking & Prediction methods & Partly & No \\
+\cite{loutfi2024rineng} & 2024 & Results Eng. & Mobility awareness in MEC for 6G & Mobility management & No & No \\
+\multicolumn{7}{l}{\emph{Mobility models}} \\
+\cite{camp2002survey} & 2002 & Wirel.\ Commun.\ Mob.\ Comput. & Mobility models for ad hoc networks & Synthetic & No (routing) & Routing, several models \\
+\cite{bai2003important} & 2003 & IEEE INFOCOM & Mobility metrics and routing & Synthetic & No (routing) & Routing, test suite \\
+\cite{hess2016datadriven} & 2016 & ACM Comput.\ Surv. & Data-driven human mobility models & Data-driven & No & No \\
+\cite{solmaz2019survey} & 2019 & IEEE Access & Human mobility models & Synthetic and data-driven & No & No \\
+\cite{waqas2020survey} & 2020 & IEEE COMST & Mobility-aware D2D communications & D2D models and traces & No & No \\
 \hline
-This survey & 2026 & User mobility in edge caching & Five families & Four mechanisms & Seven-model benchmark \\
-\end{tabular}
+This work & 2026 & -- & User mobility in small-cell and D2D caching & Five families & Four mechanisms & Seven models and a trace \\
+\end{tabularx}
 \end{table*}
 
 \subsection{Research Questions and Organization}

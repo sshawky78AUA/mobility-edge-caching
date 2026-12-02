@@ -10,14 +10,14 @@ The caching gain depends on how long a user stays within reach of a cache and ho
 \begin{figure}[t]
 \centering
 \input{figures/fig_taxonomy.tex}
-\caption{The five families of mobility models in the edge caching literature. Moving down the list, models keep more of real movement and lose analytical tractability.}
+\caption{The five families of mobility models in the edge caching literature. They differ in what they keep of real movement and in how tractable they are; contact-based models, for instance, keep pairwise meetings but drop positions, so the families do not form a single scale of realism.}
 \label{fig:taxonomy}
 \end{figure}
 
 \subsection{Static Snapshot Models}
 \label{subsec:static}
 
-Stochastic-geometry analyses of caching place base stations, helpers and users as Poisson point processes (PPPs) and evaluate one snapshot of the network. Mobility is absent or enters as a single displacement of each user, as in Krishnan and Dhillon~\cite{krishnan2017mobility}, where each device moves by a distance $v$ between caching and request. The snapshot gives closed forms for hit and coverage probability, but it cannot say how long a user remains in a cell or how often two users meet, which are the quantities proactive and D2D caching depend on.
+Stochastic-geometry analyses of caching place base stations, helpers and users as Poisson point processes (PPPs) and evaluate one snapshot of the network. Mobility is absent or enters as a single displacement of each user, as in Krishnan and Dhillon~\cite{krishnan2017mobility}, where each device moves by a distance $\delta$ between caching and request. The snapshot gives closed forms for hit and coverage probability, but it cannot say how long a user remains in a cell or how often two users meet, which are the quantities proactive and D2D caching depend on.
 
 \subsection{Synthetic Random Models}
 \label{subsec:synthetic}
@@ -51,7 +51,7 @@ Traces replace the model with recorded movement. Public datasets include the Geo
 
 \begin{table*}[t]
 \centering
-\caption{Mobility model families in edge caching, ordered from the most abstract to the most realistic}
+\caption{Mobility model families in edge caching}
 \label{tab:models}
 \footnotesize
 \renewcommand{\arraystretch}{1.15}
@@ -61,7 +61,7 @@ Traces replace the model with recorded movement. Public datasets include the Geo
 \hline
 Family & Models & Key parameters & Captures & Misses & Caching studies \\
 \hline
-Static snapshot & PPP with displacement & Density, displacement $v$ & Closed-form coverage & Sojourn, contact times & \cite{krishnan2017mobility} \\
+Static snapshot & PPP with displacement & Density, displacement $\delta$ & Closed-form coverage & Sojourn, contact times & \cite{krishnan2017mobility} \\
 Synthetic random & RW, RWP, GM, L\'evy, SLAW & Speed, pause time, tails & Speed and pause effects & Regularity (except SLAW) & \cite{hosny2019performance} \\
 Structured & DTMC, Manhattan, freeway & $\mathbf{P}$, velocity, deadline & Next location; road layout & Error in $\mathbf{P}$; pause tails & \cite{poularakis2013exploiting,poularakis2017code,ozfatura2020mobility,hosny2016allerton,alnagar2019city,alnagar2022mobility,wang2024markov,yu2021mobility} \\
 Contact-based & Contacts, link lifetime & Contact rate, $\bar{\tau}$ & Pairwise D2D meetings & Positions; BS association & \cite{wang2017mobility,wang2018exploiting,jarray2016mobility} \\

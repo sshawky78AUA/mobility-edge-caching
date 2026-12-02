@@ -1,30 +1,41 @@
-\documentclass[journal]{IEEEtran}
+\documentclass[5p,times]{elsarticle}
 \usepackage{amsmath,amssymb}
-\usepackage{cite}
 \usepackage{graphicx}
 \usepackage{array}
+\usepackage{tabularx}
+\usepackage{microtype}
+\setlength{\emergencystretch}{1.5em}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta}
 \usepackage[hidelinks]{hyperref}
+\journal{Computer Communications}
 
 \begin{document}
 
+\begin{frontmatter}
+
 \title{Does User Mobility Help or Hurt Edge Caching?\\ A Survey and a Unified Benchmark}
 
-\author{Sameh~Hosny and John~Tadrous%
-\thanks{S. Hosny is with the Electrical and Computer Engineering Department, American University of Armenia, Yerevan, Armenia (e-mail: sameh.hosny@aua.am).}%
-\thanks{J. Tadrous is with the Department of Electrical and Computer Engineering, Gonzaga University, Spokane, WA 99258, USA (e-mail: tadrous@gonzaga.edu).}}
-
-\maketitle
+\author[aua]{Sameh Hosny\corref{cor1}}
+\ead{sameh.hosny@aua.am}
+\author[gu]{John Tadrous}
+\ead{tadrous@gonzaga.edu}
+\cortext[cor1]{Corresponding author.}
+\affiliation[aua]{organization={Electrical and Computer Engineering Department, American University of Armenia},
+            city={Yerevan}, country={Armenia}}
+\affiliation[gu]{organization={Department of Electrical and Computer Engineering, Gonzaga University},
+            city={Spokane}, state={WA}, postcode={99258}, country={USA}}
 
 \begin{abstract}
 Edge caching stores popular content at small base stations, user devices, roadside units and unmanned aerial vehicles, close to the users who request it. Users move, and the literature models their movement in many ways, from Poisson snapshots and random waypoint to Markov chains, contact processes and recorded traces. The reported effect of mobility on the caching gain varies just as widely: some studies find that mobility raises the gain, others that it lowers it. This survey reviews how user mobility is represented in edge caching and how it changes the gain. We group mobility models into five families, classify 24 caching studies across cellular, device-to-device (D2D), vehicular and UAV networks by how their caching decisions use mobility, and explain the conflicting findings through four mechanisms: new contacts and caches, interrupted delivery, duplication versus diversity, and unpredictable movement. Only 9 of the 24 studies vary mobility in their evaluation. We then present an open MATLAB benchmark that fixes the network, content and caching policies and changes only the mobility model. Across six moving models at the same nominal speed, the gain of one mobility-aware placement over most-popular caching ranges from 0.7\% to 24.3\%, and changing only the D2D transfer time turns the effect of mobility from positive to non-monotone to negative. Measured mobility statistics explain this spread better than the model name or the speed: the small-cell gain grows with the number of cells a user can reach before the deadline, and a closed-form prediction that uses only the contact-length distribution reproduces the D2D offloading ratio of all 210 tested configurations with a mean error of 0.004. A snapshot hit ratio and a delivery-aware hit ratio rank the placements in opposite orders, and when most users are static, a placement trained on moving users falls below most-popular caching. We close with reporting recommendations and open problems.
 \end{abstract}
 
-\begin{IEEEkeywords}
-Edge caching, user mobility, mobility models, D2D caching, vehicular networks, UAV caching, proactive caching, benchmark.
-\end{IEEEkeywords}
+\begin{keyword}
+Edge caching \sep user mobility \sep mobility models \sep D2D caching \sep proactive caching \sep benchmark
+\end{keyword}
+
+\end{frontmatter}
 
 \input{sections/sec1_intro}
 \input{sections/sec2_background}
@@ -36,7 +47,7 @@ Edge caching, user mobility, mobility models, D2D caching, vehicular networks, U
 \input{sections/sec8_open}
 \input{sections/sec9_conclusion}
 
-\bibliographystyle{IEEEtran}
+\bibliographystyle{elsarticle-num}
 \bibliography{refs}
 
 \end{document}

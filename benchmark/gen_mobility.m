@@ -15,6 +15,28 @@ if strncmp(model, 'mix_', 4)
   Y(idx, :) = repmat(Y(idx, 1), 1, size(Y, 2));
   return;
 end
+if strcmp(model, 'trace')
+  % Trace-driven users: P.U one-hour segments drawn (by seed) from the pool in
+  % P.trace_file, a .mat file with segX, segY (nseg x T positions in meters
+  % inside [0, P.L]^2, one sample per second), written by prepare_trace.py.
+  D = load(P.trace_file);
+  set_seed(seed);
+  T = P.Tsim + P.Td + 1;
+  idx = randperm(size(D.segX, 1), P.U);
+  X = D.segX(idx, 1:T); Y = D.segY(idx, 1:T);
+  return;
+end
+if strncmp(model, 'frozen_', 7)
+  % Frozen baseline: users placed as the named model places them (one random
+  % instant per user, after the warm-up) and then held still.
+  [X, Y] = gen_mobility(model(8:end), v, P, seed);
+  set_seed(seed + 888);
+  t = randi(size(X, 2), P.U, 1);
+  idx = sub2ind(size(X), (1:P.U).', t);
+  X = repmat(X(idx), 1, size(X, 2));
+  Y = repmat(Y(idx), 1, size(Y, 2));
+  return;
+end
 set_seed(seed);
 T  = P.Tsim + P.Td + 1;
 t0 = -P.Twarm;
@@ -107,10 +129,11 @@ end
 end
 
 function [tw, xw, yw] = wp_manhattan(v, P, t0, T)
-L = P.L; b = P.mh_block; m = round(L/b);   % intersections 0..m
+L = P.L; b = P.mh_block; o = P.mh_offset;
+m = round((L - 2*o)/b);                     % streets at o + (0..m)*b
 gi = randi(m+1)-1; gj = randi(m+1)-1;
 d  = randi(4);                              % 1:+x 2:-x 3:+y 4:-y
-t = t0; tw = t; xw = gi*b; yw = gj*b;
+t = t0; tw = t; xw = o + gi*b; yw = o + gj*b;
 dirs = [1 0; -1 0; 0 1; 0 -1];
 left  = [3 4 2 1]; right = [4 3 1 2]; back = [2 1 4 3];
 while t < T
@@ -127,7 +150,7 @@ while t < T
   end
   gi = gi + dirs(nd,1); gj = gj + dirs(nd,2); d = nd;
   t = t + b/v;
-  tw(end+1) = t; xw(end+1) = gi*b; yw(end+1) = gj*b; %#ok<AGROW>
+  tw(end+1) = t; xw(end+1) = o + gi*b; yw(end+1) = o + gj*b; %#ok<AGROW>
 end
 end
 

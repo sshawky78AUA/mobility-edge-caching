@@ -41,6 +41,8 @@ P.mix_static = 0.7;     % share of static users in the mixed population (run_mix
 P.models   = {'static','randwalk','rwp','gaussmarkov','markovcell','manhattan','levy'};
 P.names    = {'Static','Random walk','RWP','Gauss-Markov','Markov cell','Manhattan','Levy walk'};
 
+P.trace_file = fullfile('results', 'trace', 'geolife_segments.mat');  % model 'trace'
+
 % Output folder for all result files of this parameter set
 P.outdir   = 'results';
 
@@ -51,14 +53,23 @@ P.gm_alpha    = 0.85;        % Gauss-Markov memory
 P.gm_edge     = 50;          % Gauss-Markov: steer to center within this distance of an edge
 P.mc_stay     = 0.3;         % Markov cell: probability of staying in the same cell
 P.mh_block    = 100;         % Manhattan: street spacing
+P.mh_offset   = 50;          % Manhattan: streets at mh_offset + k*mh_block, so no street
+                             % runs along a cell edge (cell edges at multiples of L/nSide)
 P.mh_straight = 0.5;         % Manhattan: probability of going straight
-P.levy_alpha  = 1.5;         % Levy: flight-length tail exponent
-P.levy_beta   = 1.5;         % Levy: pause-time tail exponent
-P.levy_lmin   = 10;  P.levy_lmax = 1000;
-P.levy_pmin   = 10;  P.levy_pmax = 1800;
+% Levy walk calibrated to the GPS walk traces of Rhee et al. (IEEE/ACM ToN 2011,
+% tech. report TR-2007-28): CCDF exponents averaged over their five sites
+% (flights 0.85, pauses 0.88), flight scale 10 m, truncation as in their 1 km x 1 km
+% setting (flights 500 m, pauses 1000 s). Flights are flown at speed v.
+P.levy_alpha  = 0.85;        % Levy: flight-length CCDF exponent
+P.levy_beta   = 0.88;        % Levy: pause-time CCDF exponent
+P.levy_lmin   = 10;  P.levy_lmax = 500;
+P.levy_pmin   = 1;   P.levy_pmax = 1000;
 
 % Mobility-aware placement: subsampling step used to estimate the reach matrix
 P.ma_step  = 10;
+% Further placements evaluated next to MPC and the greedy placement of Eq. (3)
+P.blend_beta = 0.5;          % blend: this share of every cache holds the MPC files
+P.policies   = {'MPC','MA','LRU','LRU-serving','LFU','MA-blend','Prob'};
 
 % Extra experiments run by run_all
 P.mismatch_speeds = [1 10];          % Table VII (10 m/s) and the walking-speed check

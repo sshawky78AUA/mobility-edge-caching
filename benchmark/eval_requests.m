@@ -1,41 +1,74 @@
-function out = eval_requests(X, Y, S, R, Xmpc, Xma, Yd2d, P)
+function out = eval_requests(X, Y, S, R, Xmpc, Xma, Yd2d, P, Xextra)
 % EVAL_REQUESTS  Serve every request under each policy and return hit metrics.
 %   Snapshot hit   : file cached at the SBS serving the user at request time.
 %   Effective hit  : file delivered from an SBS cache, i.e. the user stays with
 %                    some SBS caching the file for P.Ds consecutive seconds
 %                    within P.Td seconds of the request (a handover interrupts
-%                    the transfer).
+%                    the transfer). Every policy is judged by this same rule.
+%   Delay          : seconds from the request until a cache delivery completes
+%                    (averaged over effective hits).
 %   D2D offloading : file in the user's own cache, or a user caching it stays
 %                    within P.rD2D for Dd consecutive seconds within P.Td.
-%   LRU            : reactive cache at the serving SBS only, updated on every
-%                    request it receives.
+% Policies, in this order (P.policies):
+%   1 MPC          most popular files in every cache
+%   2 MA           greedy mobility-aware placement of Eq. (3)
+%   3 LRU          reactive LRU cache at every SBS, updated by the requests it
+%                  receives; delivery from any SBS reached before the deadline
+%   4 LRU-serving  the same caches, but delivery only from the serving SBS
+%   5 LFU          reactive LFU cache at every SBS (request counts seen at that
+%                  SBS); delivery from any SBS reached before the deadline
+%   6.. Xextra     further static placements (cell array), e.g. the blend of MA
+%                  with MPC and the probabilistic placement
+if nargin < 9, Xextra = {}; end
+SP = [{Xmpc, Xma}, Xextra(:).'];              % static placements
+nS = numel(SP); nP = nS + 3;                   % + LRU, LRU-serving, LFU
+col = [1, 2, 6:(5 + numel(Xextra))];           % output column of each static placement
 K  = size(R, 1);
 nD = numel(P.Dd_list);
-snap = zeros(K, 3); eff = zeros(K, 3); d2d = zeros(K, nD);
+snap = zeros(K, nP); eff = zeros(K, nP); dly = nan(K, nP);
+d2d = zeros(K, nD); own = zeros(K, 1);
 lruF = zeros(P.nSBS, P.C); lruT = zeros(P.nSBS, P.C);
+lfuF = zeros(P.nSBS, P.C); lfuN = zeros(P.nSBS, P.N);
 for k = 1:K
   u = R(k,1); t = R(k,2); f = R(k,3);
   win = t+1 : t+1+P.Td;
   s = S(u, win);
   [vals, lens] = run_lengths(s);
-  long = lens >= P.Ds;
-  % MPC (same content everywhere)
-  snap(k,1) = Xmpc(s(1), f);
-  eff(k,1)  = any(long & Xmpc(vals, f).');
-  % mobility-aware
-  snap(k,2) = Xma(s(1), f);
-  eff(k,2)  = any(long & Xma(vals, f).');
-  % LRU at the serving SBS
+  long = lens(:).' >= P.Ds;
+  start = [0, cumsum(lens(1:end-1))];          % seconds from the request to each stay
+  vals = vals(:).';
+  % static placements
+  for i = 1:nS
+    hit = long & SP{i}(vals, f).';
+    snap(k, col(i)) = SP{i}(s(1), f);
+    if any(hit)
+      eff(k, col(i)) = 1; dly(k, col(i)) = start(find(hit, 1)) + P.Ds;
+    end
+  end
+  % reactive caches: look up the state at request time, then update the serving SBS
   b = s(1);
+  inLRU = any(lruF(vals, :) == f, 2).';
+  inLFU = any(lfuF(vals, :) == f, 2).';
+  snap(k, [3 4]) = inLRU(1); snap(k, 5) = inLFU(1);
+  hit = long & inLRU;
+  if any(hit), eff(k, 3) = 1; dly(k, 3) = start(find(hit, 1)) + P.Ds; end
+  if inLRU(1) && long(1), eff(k, 4) = 1; dly(k, 4) = P.Ds; end
+  hit = long & inLFU;
+  if any(hit), eff(k, 5) = 1; dly(k, 5) = start(find(hit, 1)) + P.Ds; end
   j = find(lruF(b,:) == f, 1);
-  if ~isempty(j)
-    snap(k,3) = 1; eff(k,3) = long(1); lruT(b,j) = k;
-  else
-    [~, j] = min(lruT(b,:)); lruF(b,j) = f; lruT(b,j) = k;
+  if isempty(j), [~, j] = min(lruT(b,:)); lruF(b,j) = f; end
+  lruT(b,j) = k;
+  lfuN(b, f) = lfuN(b, f) + 1;
+  if ~any(lfuF(b,:) == f)
+    cnt = zeros(1, P.C) - 1;                   % empty slots count as -1
+    full = lfuF(b,:) > 0;
+    cnt(full) = lfuN(b, lfuF(b, full));
+    [m, j] = min(cnt);
+    if lfuN(b, f) > m, lfuF(b, j) = f; end
   end
   % D2D
   if Yd2d(u, f)
-    d2d(k,:) = 1;
+    d2d(k,:) = 1; own(k) = 1;
   else
     J = find(Yd2d(:, f)); J(J == u) = [];
     if ~isempty(J)
@@ -49,8 +82,14 @@ for k = 1:K
     end
   end
 end
-out.snap = mean(snap, 1);   % [MPC, MA, LRU]
-out.eff  = mean(eff, 1);
-out.d2d  = mean(d2d, 1);    % one entry per Dd
-out.K    = K;
+out.snap  = mean(snap, 1);
+out.eff   = mean(eff, 1);
+out.delay = zeros(1, nP);
+for i = 1:nP
+  d = dly(~isnan(dly(:, i)), i);
+  if isempty(d), out.delay(i) = NaN; else, out.delay(i) = mean(d); end
+end
+out.d2d   = mean(d2d, 1);    % one entry per Dd
+out.d2d_own = mean(own);     % share of requests served from the user's own cache
+out.K     = K;
 end

@@ -12,6 +12,7 @@ Points are means over seeds; error bars are 95% confidence intervals
 (Student t over seeds). The equivalent MATLAB plotting code is plot_results.m.
 Palette: validated categorical slots 1-6; the static model is the gray reference.
 """
+import glob
 import os
 import sys
 import numpy as np
@@ -110,9 +111,9 @@ def fig_sbs(raw):
     mpc = raw.eff_mpc.mean()
     g = raw.groupby(["model", "speed"]).eff_mpc.mean()
     mpc_flat = g.max() - g.min() < 0.01   # MPC reference line only when MPC does not vary
-    panels = [("eff_ma", "(a) Mobility-aware, effective hit ratio", (0.405, 0.535)),
-              ("snap_ma", "(b) Mobility-aware, snapshot hit ratio", (0.315, 0.435)),
-              ("eff_lru", "(c) LRU, effective hit ratio", (0.04, 0.26))]
+    panels = [("eff_ma", "(a) Mobility-aware, effective hit ratio", (0.405, 0.55)),
+              ("snap_ma", "(b) Mobility-aware, snapshot hit ratio", (0.305, 0.435)),
+              ("eff_lru", "(c) LRU, effective hit ratio", (0.22, 0.44))]
     for ax, (key, title, yl) in zip(axs[:3], panels):
         handles = draw_models(ax, raw, key)
         if key != "eff_lru" and mpc_flat:
@@ -133,7 +134,7 @@ def fig_d2d(raw):
     dds = sorted(int(c.split("Dd")[1]) for c in raw.columns if c.startswith("d2d_Dd"))
     show = [dds[0], dds[(len(dds) - 1) // 2], dds[-1]]            # shortest, middle, longest
     for ax, dd, lab, yl in zip(axs[:3], show, "abc",
-                               [(0.14, 0.50), (0.11, 0.27), (0.07, 0.19)]):
+                               [(0.14, 0.50), (0.11, 0.28), (0.07, 0.19)]):
         handles = draw_models(ax, raw, "d2d_Dd%d" % dd)
         ax.set_title("(%s) Transfer time $D_d$ = %d s" % (lab, dd), loc="left")
         ax.set_ylabel("D2D offloading ratio"); ax.set_ylim(*yl)
@@ -142,13 +143,44 @@ def fig_d2d(raw):
     save(fig, "fig_d2d.pdf")
 
 
+def ideal_gain(reach, gamma=0.8, N=1000, C=50):
+    """Relative gain of a placement that offers a user the top reach*C distinct
+    files instead of the top C (single-user ideal diversity; a yardstick)."""
+    w = np.arange(1, N + 1, dtype=float) ** (-gamma)
+    cs = np.r_[0, np.cumsum(w / w.sum())]
+    mass = lambda n: np.interp(n, np.arange(cs.size), cs)
+    return 100 * (mass(np.asarray(reach) * C) / mass(C) - 1)
+
+
+def config_points():
+    """Gain and ideal-diversity reference for the factorial and one-factor runs."""
+    rows = []
+    base = os.path.join(RES, "revision")
+    for d in sorted(glob.glob(os.path.join(base, "factorial_*")) + glob.glob(os.path.join(base, "sens_*"))):
+        f = os.path.join(d, "raw.csv")
+        pf = os.path.join(d, "params.csv")
+        if not (os.path.exists(f) and os.path.exists(pf)):
+            continue
+        prm = dict(pd.read_csv(pf).astype(str).values)
+        r = pd.read_csv(f)
+        m = r.groupby(["model", "speed"]).mean(numeric_only=True).reset_index()
+        m = m[m.model != "static"]
+        m["gain"] = 100 * (m.eff_ma / m.eff_mpc - 1)
+        m["ideal"] = ideal_gain(m.mean_reach, float(prm["gamma"]), int(float(prm["N"])),
+                                int(float(prm["C"])))
+        m["group"] = "factorial" if "factorial" in d else "one-factor"
+        rows.append(m)
+    return pd.concat(rows) if rows else None
+
+
 def fig_predict(raw, P):
-    """The two former (d) panels: SBS gain against reach, D2D offloading against g(Dd)."""
+    """What predicts the outcome: SBS gain against reach and against the
+    ideal-diversity reference, and peer-served D2D offloading against Eq. (5)."""
     fig, axs = plt.subplots(1, 3, figsize=(7.16, 2.5), constrained_layout=True)
-    # (d) gain against the measured reach
-    ax = axs[0]
     m = raw.groupby(["model", "speed"]).mean(numeric_only=True).reset_index()
     m["gain"] = 100 * (m.eff_ma / m.eff_mpc - 1)
+    # (a) gain against the measured reach, with the ideal-diversity reference
+    ax = axs[0]
     for mod, c, mk in present(MODELS, COLORS, MARKERS):
         d = m[m.model == mod]
         ax.plot(d.mean_reach, d.gain, ls="none", marker=mk if mk else "o", ms=4.5,
@@ -157,45 +189,63 @@ def fig_predict(raw, P):
     k = (mv.gain * (mv.mean_reach - 1)).sum() / ((mv.mean_reach - 1) ** 2).sum()
     xs = np.linspace(1, 3.4, 50)
     ax.plot(xs, k * (xs - 1), color="#2b2b28", lw=0.8, ls=":")
-    if AUTO:   # axes follow the data, so place the label in axes coordinates
-        ax.text(0.03, 0.93, "Dotted: %.1f%% per extra SBS" % k, fontsize=6.5,
-                color="#2b2b28", transform=ax.transAxes)
-    else:
-        ax.text(1.05, 23.5, "Dotted: %.1f%% per extra SBS" % k, fontsize=6.5, color="#2b2b28")
-    ax.set_xlim(0.95, 3.4); ax.set_ylim(-1, 27)
+    ax.plot(xs, ideal_gain(xs), color="#2b2b28", lw=0.8, ls="--")
+    ax.text(0.04, 0.95, "Dashed: ideal diversity\nDotted: %.1f%% per extra SBS" % k,
+            fontsize=6.3, color="#2b2b28", transform=ax.transAxes, va="top")
+    if not AUTO:
+        ax.set_xlim(0.95, 3.4); ax.set_ylim(-1, 32)
     ax.set_xlabel("Reach (SBSs usable before deadline)")
-    ax.set_ylabel("Gain (%)")
+    ax.set_ylabel("Gain over MPC (%)")
     ax.set_title("(a) MA gain against reach", loc="left")
     clean(ax)
-    # (b) LRU effective hit ratio against the probability of finishing in the first cell
+    # (b) gain against the ideal-diversity reference, across configurations
     ax = axs[1]
-    for mod, c, mk in present(MODELS, COLORS, MARKERS):
-        d = m[m.model == mod]
-        ax.plot(d.p_stay_first, d.eff_lru, ls="none", marker=mk if mk else "o", ms=4.5,
-                color=c, markeredgecolor="white", markeredgewidth=0.6)
-    xs = np.linspace(0, 1, 20)
-    ax.plot(xs, raw.snap_lru.mean() * xs, color="#2b2b28", lw=1.0)
-    ax.set_xlim(0.2, 1.02); ax.set_ylim(0.04, 0.26)
-    ax.set_xlabel(r"P(stay $\geq D_s$ in the first cell)")
-    ax.set_ylabel("LRU effective hit ratio")
-    ax.set_title("(b) LRU against P(stay $\\geq D_s$)", loc="left")
+    mm = m[m.model != "static"].copy()
+    mm["ideal"] = ideal_gain(mm.mean_reach)
+    ax.plot(mm.ideal, mm.gain, ls="none", marker="o", ms=4, color="#2a78d6",
+            markeredgecolor="white", markeredgewidth=0.5, label="Main sweep")
+    cp = config_points()
+    if cp is not None:
+        for g, c, mk in [("factorial", "#eb6834", "s"), ("one-factor", "#1baf7a", "^")]:
+            d = cp[cp.group == g]
+            if len(d):
+                ax.plot(d.ideal, d.gain, ls="none", marker=mk, ms=3.8, color=c,
+                        markeredgecolor="white", markeredgewidth=0.5,
+                        label="Factorial (cell, $T_d$, $D_s$)" if g == "factorial" else "One factor at a time")
+        allpts = pd.concat([mm[["ideal", "gain"]], cp[["ideal", "gain"]]])
+    else:
+        allpts = mm[["ideal", "gain"]]
+    hi = max(5, allpts.ideal.max() * 1.05)
+    for eta in (0.25, 0.5):
+        ax.plot([0, hi], [0, eta * hi], color="#8a8a85", lw=0.6, ls=":")
+        ax.text(hi, eta * hi, "%g " % eta, fontsize=6.3, color="#6b6b66", va="bottom", ha="right")
+    ax.set_xlabel("Ideal-diversity reference (%)")
+    ax.set_ylabel("Gain over MPC (%)")
+    ax.set_title("(b) Gain against ideal diversity", loc="left")
+    ax.legend(loc="upper left", frameon=False, fontsize=6.3, handletextpad=0.2, borderaxespad=0.2)
     clean(ax)
+    # (c) peer-served D2D offloading: prediction against simulation, log-log
     ax = axs[2]
-    M = P.groupby(["model", "speed", "Dd"])[["g", "sim", "pred"]].mean().reset_index()
-    for mod, c, mk in present(MODELS, COLORS, MARKERS):
-        d = M[M.model == mod]
-        ax.plot(d.g, d.sim, ls="none", marker=mk if mk else "o", ms=3.8, color=c,
-                markeredgecolor="white", markeredgewidth=0.5)
-    gs = np.logspace(-3.3, -0.7, 80)
-    import sys
     sys.path.insert(0, HERE)
-    from analysis import zipf, inclusion_prob, predict_offload
+    from analysis import zipf, inclusion_prob
     p = zipf(); q = inclusion_prob(p, reps=40000)
-    ax.plot(gs, [predict_offload(g, p, q) for g in gs], color="#2b2b28", lw=1.0)
-    ax.set_xscale("log"); ax.set_xlim(5e-4, 0.2); ax.set_ylim(0.07, 0.52)
-    ax.set_xlabel(r"Usable-contact probability $g(D_d)$")
-    ax.set_ylabel("D2D offloading ratio")
-    ax.set_title("(c) D2D offloading against $g(D_d)$", loc="left")
+    own = float((p * q).sum())
+    M = P.merge(raw[["model", "speed", "seed", "d2d_own"]], on=["model", "speed", "seed"]) \
+        if "d2d_own" in raw.columns else P.assign(d2d_own=own)
+    M = M.groupby(["model", "speed", "Dd"]).mean(numeric_only=True).reset_index()
+    M["peer_sim"] = M.sim - M.d2d_own
+    M["peer_pred"] = M.pred - own
+    for mod, c, mk in present(MODELS, COLORS, MARKERS):
+        d = M[(M.model == mod) & (M.peer_sim > 0) & (M.peer_pred > 0)]
+        ax.plot(d.peer_pred, d.peer_sim, ls="none", marker=mk if mk else "o", ms=3.8, color=c,
+                markeredgecolor="white", markeredgewidth=0.5)
+    lo, hi = 1e-3, 0.6
+    ax.plot([lo, hi], [lo, hi], color="#2b2b28", lw=0.8)
+    ax.set_xscale("log"); ax.set_yscale("log")
+    ax.set_xlim(lo, hi); ax.set_ylim(lo, hi)
+    ax.set_xlabel("Predicted, Eq. (5)")
+    ax.set_ylabel("Simulated")
+    ax.set_title("(c) D2D peer-served share", loc="left")
     clean(ax)
     hs = [plt.Line2D([], [], color=c, ls="none", marker=mk if mk else "o", ms=4.5,
                      markeredgecolor="white", markeredgewidth=0.6) for _, c, mk in present(MODELS, COLORS, MARKERS)]
