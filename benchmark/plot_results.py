@@ -254,6 +254,43 @@ def fig_predict(raw, P):
     return k
 
 
+def fig_static(path=None):
+    """Static-user share swept from 0 to 1 (Section VI-F): effective hit ratio of
+    each policy at 10 and 20 m/s, mean of 5 seeds with 95% intervals."""
+    try:
+        from scipy.io import loadmat
+    except ImportError:
+        return
+    path = path or os.path.join(RES, "revision")
+    files = glob.glob(os.path.join(path, "static_v*_f*.mat"))
+    if not files:
+        return
+    r = np.vstack([loadmat(f)["rows"] for f in files])
+    cols = [(3, "MPC", "#2b2b28", "o", "--"), (4, "MA, trained on the mix", "#2a78d6", "s", "-"),
+            (10, "MA, trained on movers", "#eb6834", "v", "-"), (8, "Blend", "#1baf7a", "D", "-"),
+            (9, "Prob", "#8a5cc2", "^", "-")]
+    speeds = sorted(set(r[:, 1]))
+    fig, axs = plt.subplots(1, len(speeds), figsize=(7.16, 2.4), constrained_layout=True, sharey=True)
+    axs = np.atleast_1d(axs)
+    for ax, v in zip(axs, speeds):
+        for c, name, col, mk, ls in cols:
+            fr, mu, hw = [], [], []
+            for share in sorted(set(r[r[:, 1] == v, 0])):
+                d = r[(r[:, 1] == v) & (r[:, 0] == share), c]
+                fr.append(100 * share); mu.append(d.mean())
+                hw.append(1.96 * d.std(ddof=1) / np.sqrt(len(d)) if len(d) > 1 else 0)
+            ax.errorbar(fr, mu, yerr=hw, color=col, marker=mk, ms=3.8, lw=1.2, ls=ls,
+                        capsize=1.5, label=name, markeredgecolor="white", markeredgewidth=0.5)
+        ax.set_xlabel("Static users (%)")
+        ax.set_title("(%s) $v=%g$ m/s" % ("abc"[list(speeds).index(v)], v), loc="left")
+        clean(ax)
+    axs[0].set_ylabel("Effective hit ratio")
+    hs, ls_ = axs[0].get_legend_handles_labels()
+    fig.legend(hs, ls_, loc="outside lower center", ncol=5, frameon=False, fontsize=6.6,
+               handletextpad=0.3, columnspacing=0.9)
+    save(fig, "fig_static.pdf")
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and os.path.abspath(sys.argv[1]) != os.path.abspath(RES):
         RES = sys.argv[1]
@@ -268,3 +305,4 @@ if __name__ == "__main__":
     fig_d2d(raw)
     k = fig_predict(raw, P)
     print("gain per extra reachable SBS (%%, excluding RWP): %.2f" % k)
+    fig_static()

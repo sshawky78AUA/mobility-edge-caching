@@ -55,7 +55,7 @@ Seeds & 10 per configuration & & \\
 the hit probability when visits are treated as independent, subject to $\sum_f x_{b'f}=C$ at every SBS. Each greedy step adds the (SBS, file) pair with the largest marginal gain. The objective is monotone and submodular and the cache sizes form a partition matroid, so the greedy placement achieves at least half of the optimum~\cite{fisher1978analysis}. $\mathbf{W}$ and $\boldsymbol{\pi}$ are estimated from an independent run of the same model, as an operator would learn them from history. The scheme is an uncoded relative of the helper placement in~\cite{poularakis2013exploiting}.
 \item \emph{MA-blend}: half of every cache holds the $C/2$ most popular files and the other half is filled greedily by~\eqref{eq:maobj}; a hedge against a wrong $\mathbf{W}$.
 \item \emph{Probabilistic (Prob)}: every SBS stores file $f$ with probability $q_f$, chosen to maximize $\sum_f p_f[1-(1-q_f)^k]$ subject to $\sum_f q_f=C$, where $k$ is the mean reach (the number of SBSs a user can be served by before the deadline). It uses one mobility statistic instead of the whole matrix $\mathbf{W}$, and each SBS draws exactly $C$ files with the scheme of~\cite{blaszczyszyn2015optimal}.
-\item \emph{LRU} and \emph{LFU}: reactive caches at every SBS, updated by the requests that SBS receives (least recently used and least frequently used replacement). We also report LRU served only from the SBS of the request instant (\emph{LRU-serving}), the rule of most reactive-caching studies.
+\item \emph{LRU} and \emph{LFU}: reactive caches at every SBS, updated by the requests that SBS receives (least recently used and least frequently used replacement). We also report LRU served only from the SBS of the request instant (\emph{LRU-s}), the rule of most reactive-caching studies.
 \end{itemize}
 D2D caches keep the fixed popularity-proportional placement, so that changes in D2D offloading come from mobility alone. We report the snapshot and effective hit ratios of Section~\ref{subsec:metrics} and the D2D offloading ratio.
 
@@ -147,7 +147,7 @@ L\'evy walk & 10.8 & 12.1 & 12.0 & 11.7 & 14.7 & 13.9 & 10.0 \\
 
 \emph{The snapshot metric reverses the conclusion.} The snapshot hit ratio of the same placement falls below MPC as speed grows, to 0.317 under the Manhattan model at 20~m/s, 24.4\% below MPC (Fig.~\ref{fig:sbs}b). A paper that reported only the snapshot ratio would conclude that the mobility-aware placement is worse than MPC, while the effective ratio shows it is 29.4\% better. The snapshot ratio counts only the cache at the request instant, so it penalizes a placement that relies on the next cells for the files it does not hold.
 
-\emph{Whether reactive caching gains depends on the delivery rule.} Judged by the same any-cell rule as the proactive placements, LRU also gains from mobility: its effective hit ratio rises from 0.239 for static users to between 0.324 (RWP) and 0.421 (Manhattan) at 20~m/s, and LFU rises from 0.265 to between 0.339 and 0.431 (Fig.~\ref{fig:sbs}c). Each LRU cache holds the recent requests of the users passing through its cell, so neighboring caches differ and a moving user sees more distinct files. Both stay below MPC, because a reactive cache spends space on files requested once. Many papers instead let a reactive cache serve a request only from the cell where it was made; we call this LRU-s. Under that rule the effective ratio falls from 0.239 to between 0.061 (Manhattan) and 0.146 (RWP) at 20~m/s, and to 0.203 under the L\'evy walk. Its snapshot ratio stays between 0.235 and 0.240, and the product of the snapshot ratio and the probability that a user stays at least $D_s$ in its current cell reproduces its effective ratio within 0.003 for every model and speed. The loss is then the interruption mechanism of Section~\ref{subsec:mech-interrupt}. The same LRU caches thus gain or lose with mobility depending on the delivery rule a paper assumes, and the rule should be stated with the result.
+\emph{Whether reactive caching gains depends on the delivery rule.} Judged by the same any-cell rule as the proactive placements, LRU also gains from mobility: its effective hit ratio rises from 0.239 for static users to between 0.324 (RWP) and 0.421 (Manhattan) at 20~m/s, and LFU rises from 0.265 to between 0.339 and 0.431 (Fig.~\ref{fig:sbs}c). Each LRU cache holds the recent requests of the users passing through its cell, so neighboring caches differ and a moving user sees more distinct files. Both stay below MPC, because a reactive cache spends space on files requested once. Many papers instead let a reactive cache serve a request only from the cell where it was made (LRU-s). Under that rule the effective ratio falls from 0.239 to between 0.061 (Manhattan) and 0.146 (RWP) at 20~m/s, and to 0.203 under the L\'evy walk. Its snapshot ratio stays between 0.235 and 0.240, and the product of the snapshot ratio and the probability that a user stays at least $D_s$ in its current cell reproduces its effective ratio within 0.003 for every model and speed. The loss is then the interruption mechanism of Section~\ref{subsec:mech-interrupt}. The same LRU caches thus gain or lose with mobility depending on the delivery rule a paper assumes, and the rule should be stated with the result.
 
 \subsection{D2D Caching}
 \label{subsec:res-d2d}
@@ -191,7 +191,7 @@ Equation~\eqref{eq:gdd} also explains the crossover. For a short transfer, $g$ i
 
 \begin{table}[t]
 \centering
-\caption{Effective hit ratio when the mobility-aware placement is trained on one model (rows) and used under another (columns), $v=10$~m/s, mean of 5 seeds. MPC gives 0.420 in every column.}
+\caption{Effective hit ratio when the mobility-aware placement is trained on one model (rows) and used under another (columns), $v=10$~m/s, mean of 10 seeds. MPC gives 0.420 in every column.}
 \label{tab:mismatch}
 \footnotesize
 \renewcommand{\arraystretch}{1.1}
@@ -201,47 +201,57 @@ Equation~\eqref{eq:gdd} also explains the crossover. For a short transfer, $g$ i
 Train $\backslash$ Test & Stat. & RW & RWP & GM & MC & MH & L\'evy \\
 \hline
 Static & \textbf{.420} & .420 & .420 & .420 & .420 & .420 & .420 \\
-Random walk & .371 & \textbf{.483} & .462 & .475 & .478 & .489 & .386 \\
-RWP & .383 & .476 & \textbf{.458} & .471 & .473 & .488 & .396 \\
-Gauss-Markov & .373 & .483 & .462 & \textbf{.477} & .480 & .491 & .387 \\
-Markov cell & .367 & .483 & .462 & .476 & \textbf{.483} & .491 & .380 \\
-Manhattan & .345 & .486 & .452 & .478 & .482 & \textbf{.498} & .361 \\
-L\'evy walk & .419 & .442 & .438 & .441 & .442 & .443 & \textbf{.423} \\
+Random walk & .372 & \textbf{.481} & .461 & .475 & .479 & .500 & .408 \\
+RWP & .382 & .476 & \textbf{.457} & .471 & .475 & .496 & .415 \\
+Gauss-Markov & .373 & .482 & .463 & \textbf{.476} & .480 & .501 & .410 \\
+Markov cell & .365 & .482 & .462 & .476 & \textbf{.483} & .506 & .404 \\
+Manhattan & .356 & .479 & .455 & .475 & .480 & \textbf{.506} & .400 \\
+L\'evy walk & .410 & .463 & .454 & .461 & .465 & .471 & \textbf{.429} \\
 \hline
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:mismatch} trains the mobility-aware placement on one model and uses it under another, at the urban driving speed of 10~m/s. Training on static users reproduces MPC, as it should, since $\mathbf{W}$ is then the identity. The 95\% confidence half-width of every entry is below 0.013. At walking speed the test is uninformative: with a reach of about 1.2, every placement, matched or not, stays within 0.005 of MPC.
+Table~\ref{tab:mismatch} trains the mobility-aware placement on one model and uses it under another, at the urban driving speed of 10~m/s. Training on static users reproduces MPC, as it should, since $\mathbf{W}$ is then the identity. All placements are evaluated on the same user paths and requests, so differences within a column are paired; the 95\% confidence half-width of every paired difference, to the matched entry or to MPC, is at most 0.005. At walking speed the test is uninformative: with a reach of about 1.2, every placement, matched or not, stays within 0.005 of MPC.
 
-Among the five models in which users keep moving, mismatch costs little at 10~m/s: in every column, the worst cross-model entry is within 0.011 of the matched one. In the RWP column three of the four cross-trained placements do better than the one trained on RWP (0.458), which is the effect seen in Fig.~\ref{fig:predict}a from the other side: RWP reach is concentrated on shared central cells, which~\eqref{eq:maobj} treats as independent visits, so a placement learned from more uniform movement spreads content better.
+Among the five models in which users keep moving, mismatch costs little at 10~m/s: in every column, the worst cross-model entry is within 0.010 of the matched one. In the RWP column three of the four cross-trained placements do better than the one trained on RWP (0.457), which is the effect seen in Fig.~\ref{fig:predict}a from the other side: RWP reach is concentrated on shared central cells, which~\eqref{eq:maobj} treats as independent visits, so a placement learned from more uniform movement spreads content better.
 
-Mismatch is costly when the training model moves and the actual users mostly do not. A placement trained on any of the five moving models and used with static users gives 0.345 to 0.383, 8.8\% to 17.9\% below MPC; used with L\'evy walkers it gives 0.361 to 0.396, again below MPC. Training on the L\'evy walk is conservative: it is never more than 0.002 below MPC, and on moving users it gives 0.438 to 0.443 against 0.458 to 0.498 for the matched placements. The regime, moving or pause-dominated, therefore matters more than the specific model.
+Mismatch is costly when the training model moves more than the actual users. A placement trained on any of the five moving models and used with static users gives 0.356 to 0.382, 9.0\% to 15.2\% below MPC; used with L\'evy walkers it gives 0.400 to 0.415, again below MPC, while the matched placement gives 0.429. Training on the L\'evy walk is the mildest error in both directions: it loses 2.4\% to MPC on static users, and on moving users it gives 0.454 to 0.471 against 0.457 to 0.506 for the matched placements. How much the users move, more than which model generates the movement, decides the cost of a wrong model.
 
 \subsection{A Mixed Population}
 \label{subsec:mixed}
 
 \begin{table}[t]
 \centering
-\caption{Effective hit ratio with 70\% static users and 30\% random walkers, mean of 5 seeds}
+\caption{Effective hit ratio with 70\% static users and 30\% random walkers, mean of 10 seeds}
 \label{tab:mixed}
 \footnotesize
 \renewcommand{\arraystretch}{1.1}
-\begin{tabular}{rcccc}
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{rccccccc}
 \hline
-$v$ (m/s) & MPC & MA, trained & MA, trained & LRU \\
- & & on the mix & on movers only & \\
+$v$ & MPC & MA, & MA, & Blend & Prob & LRU & LRU-s \\
+(m/s) & & mix & movers & & & & \\
 \hline
-1 & 0.420 & 0.421 & 0.419 & 0.232 \\
-2 & 0.420 & 0.421 & 0.417 & 0.232 \\
-5 & 0.420 & 0.422 & 0.410 & 0.223 \\
-10 & 0.420 & 0.423 & 0.405 & 0.209 \\
-20 & 0.420 & 0.423 & 0.395 & 0.186 \\
+1 & 0.420 & 0.421 & 0.419 & 0.421 & 0.420 & 0.242 & 0.235 \\
+2 & 0.420 & 0.421 & 0.418 & 0.421 & 0.419 & 0.247 & 0.232 \\
+5 & 0.420 & 0.420 & 0.412 & 0.421 & 0.421 & 0.259 & 0.224 \\
+10 & 0.420 & 0.423 & 0.406 & 0.426 & 0.421 & 0.275 & 0.211 \\
+20 & 0.420 & 0.422 & 0.397 & 0.428 & 0.420 & 0.283 & 0.186 \\
 \hline
 \end{tabular}
 \end{table}
 
-Real cells hold a mix of users who stay and users who move. Table~\ref{tab:mixed} repeats the small-cell experiment with 70\% of the users static and the rest following a random walk at speed $v$. The mobility-aware placement is trained either on an independent run of the same mix or, as a model-mismatch case, on a population in which every user moves.
+Real cells hold a mix of users who stay and users who move. Table~\ref{tab:mixed} repeats the small-cell experiment with 70\% of the users static and the rest following a random walk at speed $v$. The mobility-aware placement is trained either on an independent run of the same mix or, as a model-mismatch case, on a population in which every user moves. All differences below are paired over the 10 seeds and given with their 95\% confidence half-widths.
 
-Trained on the mix, the mobility-aware placement gains little: 0.8\% over MPC at 20~m/s (0.423 against 0.420; the paired 95\% confidence half-width of the difference is 0.003). A single placement per cell must serve both groups, and when most requests come from users who stay, the placement keeps the popular files in every cell and behaves almost like MPC. Trained on movers only, the placement diversifies the caches for users who do not move, and it falls below MPC by 2.4\% at 5~m/s, 3.5\% at 10~m/s and 5.9\% at 20~m/s. LRU still loses deliveries to handovers, but less than with an all-moving population (0.186 against 0.063 to 0.146 at 20~m/s), because most of its users stay in their cells.
+Trained on the mix, the mobility-aware placement gains little: $0.9\pm0.7$\% over MPC at 10~m/s and $0.6\pm0.5$\% at 20~m/s, at the edge of what the runs can resolve. A single placement per cell must serve both groups, and when most requests come from users who stay, the greedy placement keeps the popular files in every cell and behaves almost like MPC. The blend does better: $1.5\pm0.6$\% at 10~m/s and $2.1\pm0.5$\% at 20~m/s, because its fixed half serves the static users and its greedy half the movers. The probabilistic placement, which uses only the mean reach of the population, stays within 0.3\% of MPC. Trained on movers only, the placement diversifies the caches for users who do not move, and it falls below MPC by $1.9\pm0.7$\% at 5~m/s, $3.3\pm0.9$\% at 10~m/s and $5.5\pm1.0$\% at 20~m/s. LRU under the any-cell rule gains less from mobility than with an all-moving population (0.283 against 0.324 to 0.421 at 20~m/s), and LRU-s loses less (0.186 against 0.061 to 0.146).
 
-Two conclusions follow. A mobility-aware placement should be trained on the whole population, including the users who do not move, and when the population mixes both, it should be checked against the oblivious baseline, because a diversity-seeking placement can do worse than MPC for users who stay put. Gains measured for all-moving populations, here and in the surveyed papers, are therefore likely to overstate the gain in a network where most users are static.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_static.pdf}
+\caption{Effective hit ratio against the share of static users (the rest random walkers), mean of 5 seeds with 95\% confidence intervals. The mobility-aware placement is trained on the same mix or on a population in which every user moves.}
+\label{fig:static}
+\end{figure*}
+
+Fig.~\ref{fig:static} sweeps the static share from 0 to 100\%. The gain of the placement trained on the mix shrinks steadily as the share grows, from 15.0\% with no static users to 3.3\% with half of them static at 10~m/s (19.3\% to 4.5\% at 20~m/s), and vanishes from about 80\%. The placement trained on movers follows it while most users move, crosses below MPC between 50\% and 60\% static users, and ends 11.7\% (10~m/s) and 16.2\% (20~m/s) below MPC when nobody moves. The blend gives up about 3\% of the gain when every user moves but beats the fully greedy placement once 30\% to 40\% of the users are static. The probabilistic placement stays below both mobility-aware placements throughout.
+
+Two conclusions follow. A mobility-aware placement should be trained on the whole population, including the users who do not move, and when the population mixes both, it should be checked against the oblivious baseline, because a diversity-seeking placement can do worse than MPC for users who stay put. Reserving part of every cache for the most popular files is a cheap hedge: here it kept a gain where the fully greedy placement had almost none. Gains measured for all-moving populations, here and in the surveyed papers, are therefore likely to overstate the gain in a network where most users are static.
