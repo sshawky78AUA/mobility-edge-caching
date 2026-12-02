@@ -149,7 +149,7 @@ def ideal_gain(reach, gamma=0.8, N=1000, C=50):
     w = np.arange(1, N + 1, dtype=float) ** (-gamma)
     cs = np.r_[0, np.cumsum(w / w.sum())]
     mass = lambda n: np.interp(n, np.arange(cs.size), cs)
-    return 100 * (mass(np.asarray(reach) * C) / mass(C) - 1)
+    return 100 * (mass(np.maximum(np.asarray(reach, float), 1) * C) / mass(C) - 1)
 
 
 def config_points():
@@ -202,11 +202,11 @@ def fig_predict(raw, P):
     ax = axs[1]
     mm = m[m.model != "static"].copy()
     mm["ideal"] = ideal_gain(mm.mean_reach)
-    ax.plot(mm.ideal, mm.gain, ls="none", marker="o", ms=4, color="#2a78d6",
-            markeredgecolor="white", markeredgewidth=0.5, label="Main sweep")
+    ax.plot(mm.ideal, mm.gain, ls="none", marker="o", ms=4, color="#b9b9b4",
+            markeredgecolor="white", markeredgewidth=0.5, label="Main sweep (all models)")
     cp = config_points()
     if cp is not None:
-        for g, c, mk in [("factorial", "#eb6834", "s"), ("one-factor", "#1baf7a", "^")]:
+        for g, c, mk in [("factorial", "#2b2b28", "D"), ("one-factor", "#8a8a85", "^")]:
             d = cp[cp.group == g]
             if len(d):
                 ax.plot(d.ideal, d.gain, ls="none", marker=mk, ms=3.8, color=c,

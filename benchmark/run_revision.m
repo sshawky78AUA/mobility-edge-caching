@@ -71,7 +71,7 @@ for j = part:nparts:numel(jobs)
       run_sweep(1, 1, P); collect_results(P);
     case 'sens'
       P = bench_config('outdir', fullfile(root, sprintf('sens_%s_%g', J{2}, J{3})), J{2}, J{3}, ...
-            'speeds', [1 5 20], 'seeds', 1:3);
+            'speeds', [5 20], 'seeds', 1:3);
       run_sweep(1, 1, P); collect_results(P);
   end
   fprintf('job %d/%d done: %s\n', j, numel(jobs), J{1});
