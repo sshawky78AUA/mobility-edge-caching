@@ -56,6 +56,53 @@ def pieces(x, y, t):
         start = c + 1
 
 
+def fold(v, L):
+    """Reflect a coordinate into [0, L] (mirror boundaries): the path stays
+    continuous and keeps its speed; only its direction flips at an edge."""
+    m = np.mod(v, 2 * L)
+    return np.where(m <= L, m, 2 * L - m)
+
+
+def main_fold(root, L=1000.0, out=None, seed=1):
+    """Every one-hour window of every GeoLife trajectory, shifted to a random
+    start point and folded into the L x L square. Movement (speeds, pauses,
+    turns) is real; positions relative to other users are not."""
+    rng = np.random.default_rng(seed)
+    files = sorted(glob.glob(os.path.join(root, "**", "Trajectory", "*.plt"), recursive=True))
+    print(f"{len(files)} trajectory files")
+    lat0, lon0 = 39.98, 116.33
+    segX, segY, src = [], [], []
+    for f in files:
+        try:
+            lat, lon, t, d0 = read_plt(f)
+        except Exception:
+            continue
+        if len(t) <= 10:
+            continue
+        x, y = to_xy(lat, lon, lat0, lon0)
+        for px, py in pieces(x, y, t):
+            k = 0
+            while k + T <= len(px):
+                wx, wy = px[k:k + T] - px[k], py[k:k + T] - py[k]
+                x0, y0 = rng.uniform(0, L, 2)
+                segX.append(fold(wx + x0, L)); segY.append(fold(wy + y0, L)); src.append(f)
+                k += T
+    segX, segY = np.array(segX), np.array(segY)
+    sp = np.hypot(np.diff(segX, axis=1), np.diff(segY, axis=1)).mean(axis=1)
+    users = sorted({os.path.normpath(s).split(os.sep)[-3] for s in src})
+    info = {"mode": "fold", "n_segments": len(segX), "n_users": len(users), "L": L,
+            "speed_quantiles_10_50_90": [float(q) for q in np.quantile(sp, [.1, .5, .9])],
+            "share_below_0.2_mps": float(np.mean(sp < 0.2))}
+    print(info)
+    out = out or os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "trace",
+                              "geolife_segments.mat")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    savemat(out, {"segX": segX, "segY": segY, "L": L}, do_compression=True)
+    with open(out.replace(".mat", "_info.txt"), "w") as fh:
+        fh.write(repr(info) + "\n")
+    return info
+
+
 def main(root, L=1000.0, out=None, centre=None):
     files = sorted(glob.glob(os.path.join(root, "**", "Trajectory", "*.plt"), recursive=True))
     print(f"{len(files)} trajectory files")
@@ -113,5 +160,9 @@ def main(root, L=1000.0, out=None, centre=None):
 
 
 if __name__ == "__main__":
-    a = sys.argv[1:]
-    main(a[0], float(a[1]) if len(a) > 1 else 1000.0, a[2] if len(a) > 2 else None)
+    # usage: prepare_trace.py <GeoLife Data folder> [L] [out.mat] [--square]
+    # default: fold every one-hour window into the square; --square keeps only
+    # windows that stay inside one real L x L square of Beijing (few exist).
+    a = [x for x in sys.argv[1:] if x != "--square"]
+    run = main if "--square" in sys.argv else main_fold
+    run(a[0], float(a[1]) if len(a) > 1 else 1000.0, a[2] if len(a) > 2 else None)

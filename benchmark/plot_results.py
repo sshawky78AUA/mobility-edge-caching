@@ -190,6 +190,13 @@ def fig_predict(raw, P):
     xs = np.linspace(1, 3.4, 50)
     ax.plot(xs, k * (xs - 1), color="#2b2b28", lw=0.8, ls=":")
     ax.plot(xs, ideal_gain(xs), color="#2b2b28", lw=0.8, ls="--")
+    tf = os.path.join(RES, "revision", "trace", "raw.csv")
+    if os.path.exists(tf):
+        tr = pd.read_csv(tf).mean(numeric_only=True)
+        ax.plot(tr.mean_reach, 100 * (tr.eff_ma / tr.eff_mpc - 1), ls="none", marker="*", ms=9,
+                color="#2b2b28", markeredgecolor="white", markeredgewidth=0.5)
+        ax.annotate("GeoLife", (tr.mean_reach, 100 * (tr.eff_ma / tr.eff_mpc - 1)),
+                    xytext=(6, -3), textcoords="offset points", fontsize=6.5, color="#2b2b28")
     ax.text(0.04, 0.95, "Dashed: ideal diversity\nDotted: %.1f%% per extra SBS" % k,
             fontsize=6.3, color="#2b2b28", transform=ax.transAxes, va="top")
     if not AUTO:
