@@ -650,7 +650,7 @@ Two conclusions follow. A mobility-aware placement should be trained on the whol
 \section{Lessons Learned and Reporting Recommendations}
 \label{sec:lessons}
 
-A reported effect of mobility depends on the model, the caching policy, the delivery requirement and the metric. Within one setting, the benchmark shows that the gain follows a few measured statistics rather than the model name or the nominal speed: the reach over the deadline, adjusted for how evenly the reached caches are shared, for small-cell placement; the probability of staying in the current cell for reactive caching; and the contact-length distribution for D2D caching. This leads to the reporting checklist of Table~\ref{tab:checklist}, which is also distributed with the benchmark code.
+A reported effect of mobility depends on the model, the caching policy, the delivery requirement and the metric. Within one setting, the benchmark shows that the gain follows a few measured statistics rather than the model name or the nominal speed: the reach over the deadline, adjusted for how evenly the reached caches are shared, for small-cell placement; the probability of staying in the current cell for reactive caching that delivers only from the serving cell; and the contact-length distribution for D2D caching. This leads to the reporting checklist of Table~\ref{tab:checklist}, which is also distributed with the benchmark code.
 
 \begin{table*}[t]
 \centering
@@ -664,7 +664,7 @@ Item & Why it matters & How to report or measure \\
 \hline
 1. Every model parameter, the boundary rule and the initial state & RWP drifts without a warm-up, and boundary rules change where users spend their time (Section~\ref{subsec:setup}) & List all parameters; start from the stationary regime or discard a warm-up, and say which \\
 2. Mean speed including pauses & The nominal speed can exceed the measured one tenfold (Table~\ref{tab:stats}) & Mean displacement per second over all users and times \\
-3. Sojourn time and the probability of staying $D_s$ in the current cell & They decide how much reactive caching loses to handovers & Total time divided by the number of stays; share of request instants followed by a stay of $D_s$ \\
+3. Sojourn time and the probability of staying $D_s$ in the current cell & They decide how much a cache that delivers only from the serving cell loses to handovers & Total time divided by the number of stays; share of request instants followed by a stay of $D_s$ \\
 4. Reach over the deadline & It tracks the gain of mobility-aware placement (Section~\ref{subsec:res-sbs}) & Mean number of cells in which a user stays $D_s$ within $T_d$ of a random instant \\
 5. Contact-length distribution & It predicts D2D offloading through~\eqref{eq:gdd}--\eqref{eq:d2dpred} & Histogram of contact lengths per user pair; $g(D_d)$ \\
 6. Delivery requirement and a delivery-aware metric & The snapshot hit ratio can reverse the ranking of placements & State $D_s$, $D_d$ and $T_d$; report the effective hit ratio and the delivery delay \\
@@ -687,7 +687,7 @@ Item & Why it matters & How to report or measure \\
 \label{sec:open}
 
 \subsection{Traces That Can Be Shared and Swept}
-Trace-driven evaluation keeps the regularity of real movement, but a result holds for one city and one period, and the trace cannot be slowed down or sped up. The public datasets that appear in the caching literature are few: pedestrian GPS trajectories~\cite{zheng2010geolife}, taxi traces~\cite{piorkowski2009parsimonious}, and simulator output from SUMO~\cite{lopez2018sumo}. Several papers rely on traces that are not public. Section~\ref{sec:benchmark} suggests a practical middle path. The gain depends on a few statistics: the reach over the deadline, the probability of staying in the current cell, and the contact-length distribution. A synthetic model fitted to these statistics of a trace should reproduce the gain of the trace and can still be swept. Whether it does is open; RWP (Section~\ref{subsec:res-sbs}) already shows that how evenly the reach is spread over cells matters too.
+Trace-driven evaluation keeps the regularity of real movement, but a result holds for one city and one period, and the trace cannot be slowed down or sped up. The public datasets that appear in the caching literature are few: pedestrian GPS trajectories~\cite{zheng2010geolife}, taxi traces~\cite{piorkowski2009parsimonious}, and simulator output from SUMO~\cite{lopez2018sumo}. Several papers rely on traces that are not public. Section~\ref{sec:benchmark} suggests a practical middle path. The gain depends on a few statistics: the reach over the deadline, the probability of staying in the current cell, and the contact-length distribution. A synthetic model fitted to these statistics of a trace should reproduce the gain of the trace and can still be swept. Whether it does is open. RWP and the GeoLife trace (Sections~\ref{subsec:res-sbs} and~\ref{subsec:trace}) already show that a mean is not enough: how evenly the reach is spread over cells and over users matters too.
 
 \subsection{Mobility-Prediction Uncertainty}
 Proactive caching under demand uncertainty has fundamental bounds~\cite{tadrous2016optimal}. The corresponding bounds for uncertainty in where users will be are missing, even though prediction-driven schemes are common in vehicular and UAV caching. Robustness is usually tested, if at all, by perturbing one input~\cite{mahmood2019rich}. Section~\ref{subsec:mismatch} shows that training on the wrong mobility model can erase the advantage of a mobility-aware placement, so a bound that couples the prediction error with the caching gain would be directly useful in practice. Stated in terms of the error in $\mathbf{W}$, it would tell an operator when MPC is the safer choice.
@@ -724,6 +724,30 @@ We surveyed how edge caching models user mobility, classified 24 caching studies
 \emph{Evaluation choices.} The metric and the user population can reverse a conclusion. The snapshot hit ratio reports a loss where deliveries show a gain, and when most users are static the mobility-aware gain nearly disappears, a placement trained on moving users does worse than most-popular caching, and keeping half of each cache for the most popular files recovers part of the gain.
 
 Results obtained under different models become comparable once a paper reports the reach, the probability of staying in the current cell and the contact-length distribution, together with a delivery-aware hit ratio (Section~\ref{sec:lessons}). The most pressing open problems are trace-calibrated models that can still be swept and bounds on the gain under mobility-prediction error (Section~\ref{sec:open}).
+
+
+% ===== sections/declarations =====
+% ============================================================
+% Declarations required by Elsevier (before the references)
+% ============================================================
+
+\section*{CRediT authorship contribution statement}
+% CONFIRM: roles to be checked by both authors before submission
+\textbf{Sameh Hosny:} Conceptualization, Methodology, Software, Formal analysis, Investigation, Data curation, Visualization, Writing -- original draft. \textbf{John Tadrous:} Conceptualization, Validation, Writing -- review \& editing.
+
+\section*{Declaration of competing interest}
+% CONFIRM: standard Elsevier statement
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+% CONFIRM: no grant supported this work
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Data availability}
+The benchmark code, the coded study table and the simulation results are available at \url{https://github.com/sshawky78AUA/mobility-edge-caching}. The GeoLife trajectories are available from Microsoft Research under its license, which does not allow redistribution; the repository contains the script that builds the trace input from them.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work the authors used Claude (Anthropic) to help write and debug the simulation code, run and summarize the simulations, check references, and edit the text for language and structure. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article.
 
 
 \setlength{\bibsep}{0pt plus 0.3pt}

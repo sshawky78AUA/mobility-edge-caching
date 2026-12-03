@@ -1,0 +1,5 @@
+- Surveys how small-cell and D2D caching studies model user mobility
+- Open benchmark changes only the mobility model across seven models and a GPS trace
+- Mobility-aware caching gains 1.8% to 29.4% over most-popular caching at 20 m/s
+- Cells reachable before the deadline predict the gain better than speed (R² 0.97)
+- Snapshot hit ratio and the delivery rule can reverse whether mobility helps
