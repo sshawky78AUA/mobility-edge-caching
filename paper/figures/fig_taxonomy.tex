@@ -1,12 +1,38 @@
-% Taxonomy of mobility model families (TikZ). Requires \usepackage{tikz}
-% and \usetikzlibrary{positioning,arrows.meta}.
-\begin{tikzpicture}[
-  fam/.style={draw, rounded corners=3pt, text width=5.6cm, minimum height=0.95cm,
-              align=left, font=\footnotesize, inner sep=4pt},
-  node distance=0.22cm]
-\node[fam] (s) {\textbf{Static snapshot}\\ PPP users, one-step displacement};
-\node[fam, below=of s] (r) {\textbf{Synthetic random}\\ Random walk, RWP, Gauss-Markov, L\'evy, SLAW};
-\node[fam, below=of r] (m) {\textbf{Structured}\\ Cell DTMC, Manhattan grid, freeway};
-\node[fam, below=of m] (c) {\textbf{Contact-based}\\ Inter-contact, renewal, link lifetime};
-\node[fam, below=of c] (t) {\textbf{Trace-driven}\\ GPS, taxi and WiFi traces, SUMO};
+% Taxonomy of mobility model families (TikZ), with what each family keeps.
+% Requires \usepackage{tikz}. Entries agree with Table 2 (tab:models).
+\begin{tikzpicture}[x=1cm, y=1cm,
+  fam/.style={draw=black!50, rounded corners=2pt, fill=black!4, text width=4.15cm,
+              minimum height=0.78cm, align=left, font=\scriptsize, inner sep=3pt, anchor=west},
+  hd/.style={font=\scriptsize, rotate=50, anchor=south west, inner sep=1pt}]
+\def\mrad{0.12}
+\newcommand{\mkept}[2]{\fill[black!80] (#1,#2) circle (\mrad);}
+\newcommand{\mhalf}[2]{\draw[black!80, line width=0.5pt] (#1,#2) circle (\mrad);
+  \fill[black!80] (#1,#2) ++(0,-\mrad) arc (-90:90:\mrad) -- cycle;}
+\newcommand{\mdrop}[2]{\draw[black!80, line width=0.5pt] (#1,#2) circle (\mrad);}
+% column headers
+\foreach \x/\t in {5.05/Positions, 5.75/Durations, 6.45/Regularity, 7.15/Closed form, 7.85/Speed sweep}
+  \node[hd] at (\x-0.08, 0.48) {\t};
+% light column guides
+\foreach \x in {5.05, 5.75, 6.45, 7.15, 7.85}
+  \draw[black!12, line width=0.4pt] (\x, 0.42) -- (\x, -3.95);
+% families
+\node[fam] at (0, 0)     {\textbf{Static snapshot}\\ PPP users, one-step displacement};
+\node[fam] at (0, -0.95) {\textbf{Synthetic random}\\ RW, RWP, Gauss-Markov, L\'evy, SLAW};
+\node[fam] at (0, -1.9)  {\textbf{Structured}\\ Cell DTMC, Manhattan grid, freeway};
+\node[fam] at (0, -2.85) {\textbf{Contact-based}\\ Inter-contact, renewal, link lifetime};
+\node[fam] at (0, -3.8)  {\textbf{Trace-driven}\\ GPS, taxi and WiFi traces, SUMO};
+% static snapshot
+\mkept{5.05}{0} \mdrop{5.75}{0} \mdrop{6.45}{0} \mkept{7.15}{0} \mhalf{7.85}{0}
+% synthetic random
+\mkept{5.05}{-0.95} \mkept{5.75}{-0.95} \mhalf{6.45}{-0.95} \mhalf{7.15}{-0.95} \mkept{7.85}{-0.95}
+% structured
+\mhalf{5.05}{-1.9} \mkept{5.75}{-1.9} \mhalf{6.45}{-1.9} \mkept{7.15}{-1.9} \mkept{7.85}{-1.9}
+% contact-based
+\mdrop{5.05}{-2.85} \mkept{5.75}{-2.85} \mdrop{6.45}{-2.85} \mkept{7.15}{-2.85} \mkept{7.85}{-2.85}
+% trace-driven
+\mkept{5.05}{-3.8} \mkept{5.75}{-3.8} \mkept{6.45}{-3.8} \mdrop{7.15}{-3.8} \mdrop{7.85}{-3.8}
+% legend
+\mkept{0.15}{-4.55} \node[font=\scriptsize, anchor=west] at (0.3,-4.55) {kept};
+\mhalf{1.2}{-4.55}  \node[font=\scriptsize, anchor=west] at (1.35,-4.55) {in part};
+\mdrop{2.45}{-4.55} \node[font=\scriptsize, anchor=west] at (2.6,-4.55) {dropped};
 \end{tikzpicture}
