@@ -277,7 +277,7 @@ def fig_static(path=None):
             (10, "MA, trained on movers", "#eb6834", "v", "-"), (8, "Blend", "#1baf7a", "D", "-"),
             (9, "Prob", "#8a5cc2", "^", "-")]
     speeds = sorted(set(r[:, 1]))
-    fig, axs = plt.subplots(1, len(speeds), figsize=(7.16, 2.4), constrained_layout=True, sharey=True)
+    fig, axs = plt.subplots(1, len(speeds), figsize=(7.16, 2.1), constrained_layout=True, sharey=True)
     axs = np.atleast_1d(axs)
     for ax, v in zip(axs, speeds):
         for c, name, col, mk, ls in cols:
