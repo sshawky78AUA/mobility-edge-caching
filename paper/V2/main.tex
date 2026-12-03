@@ -54,7 +54,7 @@ The disagreement cannot be settled from the published results, because each stud
 \subsection{Related Surveys}
 \label{subsec:related}
 
-Table~\ref{tab:surveys} lists the surveys closest to ours, in three groups. Surveys of wireless and edge caching~\cite{bastug2014living,wang2017survey,li2018survey,paschos2018role,yao2019mobile,shuja2021applying,li2024tst,khan2024cluster}, including those on vehicular~\cite{dziyauddin2021computation}, UAV~\cite{duong2022uav} and social-aware caching~\cite{reissmirzaei2023iot}, cover placement, delivery and learning, and treat mobility as one consideration among many. Wang \emph{et al.}~\cite{wang2016framework} identify the properties of user mobility that matter for caching, Bui \emph{et al.}~\cite{bui2017survey} review mobility prediction, and Loutfi \emph{et al.}~\cite{loutfi2024rineng} review mobility management in edge computing, but none compares mobility models. Surveys and comparisons of mobility models~\cite{camp2002survey,bai2003important,hess2016datadriven,solmaz2019survey,waqas2020survey} compare models for routing or for realism, without a caching decision. None of these surveys measures how the choice of mobility model changes the caching gain under common conditions, which is the subject of this survey.
+Table~\ref{tab:surveys} lists the surveys closest to ours, in three groups. Surveys of wireless and edge caching~\cite{bastug2014living,wang2017survey,li2018survey,paschos2018role,yao2019mobile,shuja2021applying,li2024tst,khan2024cluster}, including those on vehicular~\cite{dziyauddin2021computation}, UAV~\cite{duong2022uav} and social-aware caching~\cite{reissmirzaei2023iot}, cover placement, delivery and learning, and treat mobility as one consideration among many. Wang \emph{et al.}~\cite{wang2016framework} identify the properties of user mobility that matter for caching, Bui \emph{et al.}~\cite{bui2017survey} review mobility prediction, and Loutfi \emph{et al.}~\cite{loutfi2024rineng} review mobility management in edge computing; these three do not compare mobility models. Surveys and comparisons of mobility models~\cite{camp2002survey,bai2003important,hess2016datadriven,solmaz2019survey,waqas2020survey} compare models for routing or for realism, without a caching decision. How the choice of mobility model changes the caching gain under common conditions is the subject of this survey, and none of the surveys above measures it.
 
 \begin{table*}[t]
 \centering
@@ -62,7 +62,7 @@ Table~\ref{tab:surveys} lists the surveys closest to ours, in three groups. Surv
 \label{tab:surveys}
 \scriptsize
 \renewcommand{\arraystretch}{1.05}
-\begin{tabularx}{\textwidth}{@{}lll>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xll@{}}
+\begin{tabularx}{\textwidth}{@{}lll>{\raggedright\arraybackslash\hsize=1.22\hsize}X>{\raggedright\arraybackslash\hsize=0.78\hsize}Xll@{}}
 \hline
 Work & Year & Venue & Scope & Mobility models reviewed & Effect on caching gain & Common comparison \\
 \hline
@@ -79,7 +79,7 @@ Work & Year & Venue & Scope & Mobility models reviewed & Effect on caching gain 
 \cite{li2024tst} & 2024 & Tsinghua Sci.\ Technol. & Edge caching: where, what, how & -- & -- & No \\
 \cite{khan2024cluster} & 2024 & Cluster Comput. & Content caching in MEC & -- & -- & No \\
 \multicolumn{7}{l}{\emph{Mobility in caching and prediction}} \\
-\cite{wang2016framework} & 2016 & IEEE Commun.\ Mag. & Mobility-aware caching framework & Spatio-temporal properties & Partly & No \\
+\cite{wang2016framework} & 2016 & IEEE Commun.\ Mag. & Mobility-aware caching framework & Spatio-temporal traits & Partly & No \\
 \cite{bui2017survey} & 2017 & IEEE COMST & Anticipatory mobile networking & Prediction methods & Partly & No \\
 \cite{loutfi2024rineng} & 2024 & Results Eng. & Mobility awareness in MEC for 6G & Mobility management & No & No \\
 \multicolumn{7}{l}{\emph{Mobility models}} \\
@@ -89,14 +89,14 @@ Work & Year & Venue & Scope & Mobility models reviewed & Effect on caching gain 
 \cite{solmaz2019survey} & 2019 & IEEE Access & Human mobility models & Synthetic and data-driven & No & No \\
 \cite{waqas2020survey} & 2020 & IEEE COMST & Mobility-aware D2D communications & D2D models and traces & No & No \\
 \hline
-This work & 2026 & -- & User mobility in small-cell and D2D caching & Five families & Four mechanisms & Seven models and a trace \\
+This work & 2026 & -- & Mobility in small-cell and D2D caching & Five families & Four mechanisms & Seven models and a trace \\
 \end{tabularx}
 \end{table*}
 
 \subsection{Research Questions and Organization}
 \label{subsec:contrib}
 
-This survey addresses five research questions, each answered in one section:
+This survey addresses five research questions:
 \begin{enumerate}
 \item[RQ1] How is user mobility modeled in edge caching? Section~\ref{sec:models} groups the models into five families.
 \item[RQ2] Where does mobility enter the caching decision? Section~\ref{sec:problems} classifies 24 studies across cellular, device-to-device (D2D), vehicular and UAV networks as mobility-oblivious, parametric or prediction-driven.
@@ -105,7 +105,7 @@ This survey addresses five research questions, each answered in one section:
 \item[RQ5] What should be reported, and what remains open? Sections~\ref{sec:lessons} and~\ref{sec:open}.
 \end{enumerate}
 
-The benchmark gives a short answer to RQ4. At a nominal 20~m/s, the gain of one mobility-aware placement over most-popular caching ranges from 1.8\% to 29.4\% depending on the model, and even at the same measured speed it ranges from 13.3\% to 20.6\%. The small-cell gain follows the number of cells a user can reach before the deadline ($R^2=0.97$, against 0.84 for the measured speed), and the D2D offloading ratio of all 210 tested configurations follows a closed-form expression in the contact-length distribution, with a mean error of 0.005. Reporting these statistics would let results obtained under different models be compared directly. Section~\ref{sec:background} gives the background and Section~\ref{sec:conclusion} concludes.
+The benchmark gives a short answer to RQ4. At a nominal 20~m/s, the gain of one mobility-aware placement over most-popular caching ranges from 1.8\% to 29.4\% depending on the model, and even at the same measured speed it ranges from 13.3\% to 20.6\%. The small-cell gain follows the number of cells a user can reach before the deadline ($R^2=0.97$, against 0.84 for the measured speed), and the D2D offloading ratio of all 210 tested configurations follows a closed-form expression in the contact-length distribution, with a mean error of 0.005. Two evaluation choices can reverse the sign of the effect on their own: the snapshot hit ratio, and a delivery rule that lets a reactive cache serve only from the cell of the request. The same patterns hold for GPS trajectories from the GeoLife dataset. Reporting these statistics and choices would let results obtained under different models be compared directly. Section~\ref{sec:background} gives the background and Section~\ref{sec:conclusion} concludes.
 
 \emph{Survey method.} We searched IEEE Xplore, the ACM Digital Library, ScienceDirect, arXiv and Google Scholar for 2013 to 2026, combining caching terms (edge, D2D, proactive, vehicular, UAV caching) with mobility terms (mobility, random waypoint, Markov, trace, sojourn, contact time). A paper was included if it makes a caching decision and either models user mobility or evaluates the decision under moving users; papers on mobility prediction or routing without a caching decision were excluded. Included papers were coded for the fields of Table~\ref{tab:corpus}, from the full text where available and otherwise from the abstract; effects that a study does not report are marked n.r., and the three studies whose full text was not available to us are coded from the abstract and marked A. Every reference was checked against the publisher, DBLP, an institutional repository or arXiv. % TODO: update counts for the final corpus
 
@@ -204,13 +204,13 @@ Stochastic-geometry analyses of caching place base stations, helpers and users a
 A user's position evolves as $\mathbf{x}(t)=\mathbf{x}(t-1)+\mathbf{y}_t$ with independent, identically distributed flight vectors $\mathbf{y}_t$. The model is memoryless, and on a torus its stationary spatial distribution is uniform. Our earlier D2D work~\cite{hosny2019performance} used a probabilistic random walk over a set of locations so that meeting probabilities could enter the caching problem in closed form.
 
 \subsubsection{Random waypoint}
-Each user picks a destination uniformly in the area, travels to it at a speed drawn from $[v_{\min},v_{\max}]$, pauses, and repeats. Its stationary spatial distribution is not uniform; users concentrate near the center of the area~\cite{bettstetter2004rwp}. Yoon \emph{et al.}~\cite{yoon2003rwp} showed that RWP, as commonly simulated, never reaches a steady state because users spend a growing share of time on slow trips; simulations should start from the stationary distribution or discard a warm-up. Lin \emph{et al.}~\cite{lin2013mobility} defined RWP over the whole plane to remove the boundary effect and derived the handover rate and sojourn time for hexagonal and Poisson base station layouts; the handover rate grows with the square root of base station density. Sojourn time is the window in which a small-cell cache can serve a user, so these results feed directly into a caching model.
+Each user picks a destination uniformly in the area, travels to it at a speed drawn from $[v_{\min},v_{\max}]$, pauses, and repeats. Its stationary spatial distribution is not uniform; users concentrate near the center of the area~\cite{bettstetter2004rwp}. Yoon \emph{et al.}~\cite{yoon2003rwp} showed that RWP, as commonly simulated with a minimum speed of zero, never reaches a steady state because users spend a growing share of time on slow trips; simulations should start from the stationary distribution or discard a warm-up. Lin \emph{et al.}~\cite{lin2013mobility} defined RWP over the whole plane to remove the boundary effect and derived the handover rate and sojourn time for hexagonal and Poisson base station layouts; the handover rate grows with the square root of base station density. Sojourn time is the window in which a small-cell cache can serve a user, so these results feed directly into a caching model.
 
 \subsubsection{Gauss-Markov}
 Speed and direction follow first-order autoregressive processes with a memory parameter $\alpha\in[0,1]$, so that motion changes smoothly instead of turning sharply at waypoints; $\alpha=0$ gives a random walk and $\alpha=1$ straight-line motion~\cite{camp2002survey}. The model needs a rule at the boundary, and that rule changes where users spend their time (Section~\ref{subsec:res-measured}).
 
 \subsubsection{L\'evy walk and SLAW}
-Rhee \emph{et al.}~\cite{rhee2011levy} found in GPS traces of people walking outdoors that flight lengths and pause times are heavy-tailed, close to a truncated L\'evy walk. SLAW~\cite{lee2009slaw} keeps these heavy tails and adds regularity: self-similar waypoints, trips planned with the least effort among known places, and a bounded area for each user. No caching analysis in our corpus uses either model, although heavy-tailed pauses decide how often a user is still in the same cell when its request arrives.
+Rhee \emph{et al.}~\cite{rhee2011levy} found in GPS traces of people walking outdoors that flight lengths and pause times are heavy-tailed, close to a truncated L\'evy walk. SLAW~\cite{lee2009slaw} keeps these heavy tails and adds regularity: self-similar waypoints, trips planned with the least effort among known places, and a bounded area for each user. No caching analysis in our corpus uses either model, although heavy-tailed pauses decide how often a user is still in the same cell when its request arrives; Section~\ref{sec:benchmark} includes the L\'evy walk.
 
 \subsection{Structured Models: Markov Chains and Road Maps}
 \label{subsec:structured}
@@ -225,7 +225,7 @@ For D2D caching, what matters is when two users are close enough to exchange con
 \subsection{Trace-Driven and Simulator-Driven Models}
 \label{subsec:traces}
 
-Traces replace the model with recorded movement. Public datasets include the GeoLife pedestrian GPS trajectories~\cite{zheng2010geolife} and the San Francisco taxi traces~\cite{piorkowski2009parsimonious}, on which Choi and Lim~\cite{choi2023deep} train an LSTM predictor. Guan \emph{et al.}~\cite{guan2014mobicacher} replay a WiFi access point trace, Mahmood \emph{et al.}~\cite{mahmood2019rich} simulate connected cars in an urban scenario, and the SUMO simulator~\cite{lopez2018sumo} generates vehicle traces for chosen road networks, as in~\cite{wangq2022proactive}. Traces keep daily regularity, the link between place and time, and realistic dwell times. Their cost is that a result holds for one city and period, speed cannot be swept freely, and, when the trace also trains a predictor, the gain mixes the effect of mobility with the accuracy of the predictor.
+Traces replace the model with recorded movement. Public datasets include the GeoLife GPS trajectories of people walking, cycling and riding vehicles~\cite{zheng2010geolife} and the San Francisco taxi traces~\cite{piorkowski2009parsimonious}, on which Choi and Lim~\cite{choi2023deep} train an LSTM predictor. Guan \emph{et al.}~\cite{guan2014mobicacher} replay a WiFi access point trace, Mahmood \emph{et al.}~\cite{mahmood2019rich} simulate connected cars in an urban scenario, and the SUMO simulator~\cite{lopez2018sumo} generates vehicle traces for chosen road networks, as in~\cite{wangq2022proactive}. Traces keep daily regularity, the link between place and time, and realistic dwell times. Their cost is that a result holds for one city and period, speed cannot be swept freely, and, when the trace also trains a predictor, the gain mixes the effect of mobility with the accuracy of the predictor.
 
 \begin{table*}[t]
 \centering
@@ -327,7 +327,7 @@ An oblivious scheme evaluated under mobility shows how much a mobility-aware des
 \section{Effect of Mobility on the Caching Gain}
 \label{sec:effect}
 
-The coded studies disagree on whether mobility raises or lowers the caching gain. Some find that it helps~\cite{krishnan2017mobility,wang2018exploiting,guan2014mobicacher,alnagar2022mobility}, some that it hurts~\cite{jarray2016mobility,semiari2018caching}, and one that the best placement shifts with speed in a non-monotone way~\cite{wang2017mobility}. We trace the disagreement to four mechanisms, summarized in Table~\ref{tab:mechanisms}, and each model contains only some of them.
+The coded studies disagree on whether mobility raises or lowers the caching gain. Some find that it helps~\cite{krishnan2017mobility,wang2018exploiting,guan2014mobicacher,alnagar2022mobility}, some that it hurts~\cite{jarray2016mobility,semiari2018caching}, and one that the best placement shifts with speed in a non-monotone way~\cite{wang2017mobility}. We organize the disagreement around four mechanisms, summarized in Table~\ref{tab:mechanisms}; each model contains only some of them.
 
 \begin{table*}[t]
 \centering
@@ -360,7 +360,7 @@ When a contact or a sojourn ends before the file arrives, the transfer is lost. 
 \subsection{Duplication Versus Diversity}
 \label{subsec:mech-diversity}
 
-If every cache stores the same popular files, meeting more caches adds nothing. Wang \emph{et al.}~\cite{wang2017mobility} show that users moving very slowly or very fast should cache the most popular files, while users at medium speed should cache less popular ones to avoid duplication. Our reading is that diversity pays only when a user meets several distinct caches before the deadline, but not so many that the popular files are within reach anyway. Ozfatura and G\"und\"uz~\cite{ozfatura2020mobility} find similarly that the value of spreading coded segments depends on how many cells a user can reach. The reported effect of mobility therefore depends on the caching policy as well as the model: most-popular caching sees little benefit from mobility, a diversity-seeking placement can see a large one.
+If every cache stores the same popular files, meeting more caches adds nothing. Wang \emph{et al.}~\cite{wang2017mobility} show that users moving very slowly or very fast should cache the most popular files, while users at medium speed should cache less popular ones to avoid duplication. Our reading is that diversity pays only when a user meets several distinct caches before the deadline. For D2D, Wang \emph{et al.} find that it stops paying when a user meets so many devices that the popular files are within reach anyway; for small cells, Section~\ref{subsec:res-sbs} finds the gain still growing at the largest reach we tested. Ozfatura and G\"und\"uz~\cite{ozfatura2020mobility} find similarly that the value of spreading coded segments depends on how many cells a user can reach. The reported effect of mobility therefore depends on the caching policy as well as the model: most-popular caching sees little benefit from mobility, a diversity-seeking placement can see a large one.
 
 \subsection{Unpredictable Movement}
 \label{subsec:mech-predict}
@@ -377,9 +377,9 @@ Of the 24 coded studies, 9 vary a mobility parameter in their evaluation, 10 do 
 % ===== sections/sec6_benchmark =====
 % ============================================================
 % Section 6: Unified benchmark
-% All numbers come from benchmark/results/raw.csv (10 seeds per point),
-% d2d_prediction.csv, mismatch_v5.mat and rwp_warmup_v5.mat
-% (MATLAB code in benchmark/).
+% Numbers come from benchmark/results/raw.csv (main sweep, 10 seeds per point),
+% d2d_prediction.csv, rwp_warmup_v5.mat and benchmark/results/revision/
+% (mismatch, mixed, static share, factorial, sensitivity, trace).
 % ============================================================
 
 \section{A Unified Benchmark of Mobility Models}
@@ -409,7 +409,7 @@ SBSs & $5\times5$ grid, 200~m cells & RWP & Speed $\sim U[0.5v,1.5v]$, pause $\s
 Library, popularity & $N=1000$, Zipf $\gamma=0.8$ & Gauss-Markov & $\alpha=0.85$, $\sigma_v=0.3v$, $\sigma_\theta=\pi/4$; steering and reflection at the walls \\
 SBS cache, user cache & $C=50$, $c=10$ files & Markov cell & Stay w.p.\ 0.3, else a random neighbor; walk at speed $v$ to a random point of that cell \\
 Request rate & $1/120$ per user per second & Manhattan & 100~m blocks, offset 50~m from cell edges; straight 0.5, left 0.25, right 0.25 \\
-Deadline $T_d$ & 60~s & L\'evy walk & Truncated Pareto fitted to walk traces~\cite{rhee2011levy}: flights 10--500~m, exponent 0.85; pauses 1--1000~s, exponent 0.88 \\
+Deadline $T_d$ & 60~s & L\'evy walk & Truncated Pareto~\cite{rhee2011levy}: flights 10--500~m, tail 0.85; pauses 1--1000~s, tail 0.88 \\
 SBS delivery time $D_s$ & 10~s & & \\
 D2D range, transfer time $D_d$ & 50~m; 2, 5, 10, 20, 30~s & & \\
 Travel speed $v$ & 0.5, 1, 2, 5, 10, 20~m/s & & \\
@@ -471,9 +471,9 @@ L\'evy walk & 3.30 & 58.6 & 60.4 & 13.9 & 335 & 1.42 \\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:stats} reports the measured statistics at two nominal speeds: 1~m/s, close to walking, and 10~m/s, a typical urban driving speed. The columns are the mean speed including pauses, the mean sojourn time in a cell (the measured hour divided by the number of cell visits, so that visits cut by the start or end of the hour are not dropped), the handover rate, the mean contact and inter-contact durations of a user pair, and the \emph{reach}: the mean number of distinct SBSs with which a user, at a random instant, stays for at least $D_s$ within the next $T_d$. At walking speed every model keeps a user in its cell for about three to four minutes, longer than the 60~s deadline, so the reach is about 1.2 and a user rarely gets a second cache before the deadline. At 10~m/s the sojourn drops to 19 to 27~s and the reach rises to between 2.1 and 2.7 for all models except the L\'evy walk. Its pauses, fitted to measured walks~\cite{rhee2011levy}, keep its mean speed at 3.3~m/s and its reach at 1.42. At the same nominal speed the models still differ: at 1~m/s the mean inter-contact time ranges from 211~s (Gauss-Markov) to 1192~s (RWP), and RWP users move more slowly on average than the nominal speed because of their pauses and their speed draw. The spatial distribution also differs. RWP users concentrate near the center~\cite{bettstetter2004rwp}: at 2~m/s, 18.6\% of user-time falls in the central 300~m $\times$ 300~m square, which is 9\% of the area. With the steering rule of Table~\ref{tab:params}, Gauss-Markov users avoid the border at low speed and occupy it uniformly at 20~m/s.
+Table~\ref{tab:stats} reports the measured statistics at two nominal speeds: 1~m/s, close to walking, and 10~m/s, a typical urban driving speed. The columns are the mean speed including pauses, the mean sojourn time in a cell (the measured hour divided by the number of cell visits, so that visits cut by the start or end of the hour are not dropped), the handover rate, the mean contact and inter-contact durations of a user pair, and the \emph{reach}: the mean number of distinct SBSs with which a user, at a random instant, stays for at least $D_s$ within the next $T_d$. At walking speed every model keeps a user in its cell for about three to four minutes, longer than the 60~s deadline, so the reach is about 1.2 and a user rarely gets a second cache before the deadline. At 10~m/s, for every model except the L\'evy walk, the sojourn drops to 19 to 27~s and the reach rises to between 2.1 and 2.7. The L\'evy walk's pauses, fitted to measured walks~\cite{rhee2011levy}, keep its mean speed at 3.3~m/s and its reach at 1.42. At the same nominal speed the models still differ: at 1~m/s the mean inter-contact time ranges from 211~s (Gauss-Markov) to 1192~s (RWP), and RWP users move more slowly on average than the nominal speed because of their pauses and their speed draw. The spatial distribution also differs. RWP users concentrate near the center~\cite{bettstetter2004rwp}: at 2~m/s, 17.8\% of user-time falls in the central 300~m $\times$ 300~m square, which is 9\% of the area. With the steering rule of Table~\ref{tab:params}, Gauss-Markov users avoid the border at low speed and occupy it uniformly at 20~m/s.
 
-None of these models is fitted to measured traces, and in all of them except the static model and the L\'evy walk every user keeps moving. Measured human mobility is different: most people spend most of their time at a few locations~\cite{gonzalez2008understanding}. The benchmark therefore shows how the models differ under common conditions; it does not predict the gain of a real network. Section~\ref{subsec:mixed} takes one step toward realism with a population in which most users are static.
+Only the L\'evy walk is fitted to measured movement, and in every model except the static one and the L\'evy walk each user keeps moving. Measured human mobility is different: most people spend most of their time at a few locations~\cite{gonzalez2008understanding}. The benchmark therefore shows how the models differ under common conditions; it does not predict the gain of a real network. Sections~\ref{subsec:trace} and~\ref{subsec:mixed} take two steps toward realism: a recorded trace, and a population in which most users are static.
 
 \subsection{Small-Cell Caching}
 \label{subsec:res-sbs}
@@ -481,11 +481,11 @@ None of these models is fitted to measured traces, and in all of them except the
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_sbs_hit.pdf}
-\caption{SBS caching. (a)--(c) Hit ratios against travel speed, mean of 10 seeds with 95\% confidence intervals; the dotted line is MPC (0.420). In (c) LRU may deliver from any cell, as the placements in (a).}
+\caption{SBS caching. (a)--(c) Hit ratios against travel speed, mean of 10 seeds with 95\% confidence intervals; the dotted line is MPC (0.420). In (c) LRU may deliver from any cell, as the placements in (a), and the dashed line is LRU for static users (0.239).}
 \label{fig:sbs}
 \end{figure*}
 
-\emph{Replication makes the gain immune to handovers.} Under MPC every SBS holds the same files, so any 10~s stay with any SBS completes the delivery. Its effective hit ratio is 0.418 to 0.420 under all models and speeds.
+\emph{Replication makes the gain immune to handovers.} Under MPC every SBS holds the same files, so any 10~s stay with any SBS completes the delivery. Its effective hit ratio is 0.418 to 0.420 under all models and speeds, as long as users can stay $D_s$ in some cell before the deadline.
 
 \begin{table}[t]
 \centering
@@ -518,13 +518,19 @@ L\'evy walk & 10.8 & 12.1 & 12.0 & 11.7 & 14.7 & 13.9 & 10.0 \\
 
 \emph{Diversity turns mobility into gain.} At 0.5~m/s the mobility-aware placement performs like MPC under every model (0.420 to 0.422). At 20~m/s its effective hit ratio is 0.543 under the Manhattan model, 0.505 under the Markov cell model, 0.501 under the random walk and 0.481 under Gauss-Markov, gains of 29.4\%, 20.4\%, 19.4\% and 15.1\% over MPC (Fig.~\ref{fig:sbs}a). Under RWP the gain peaks at 8.9\% at 10~m/s and falls to 6.4\% at 20~m/s; under the L\'evy walk it never exceeds 2.2\%. The gain costs delay, because a hit that relies on a later cell completes later. At 10~m/s under the random walk the hits of the mobility-aware placement complete after 18.2~s on average, against 12.5~s for MPC (Table~\ref{tab:policies}). The two other proactive placements sit on the same trade-off: the blend, which fills half of each cache with the most popular files, gives 0.468 with 16.4~s, and the probabilistic placement~\cite{blaszczyszyn2015optimal} gives 0.463 with 18.2~s.
 
-\emph{Reach predicts the gain better than speed does.} Fig.~\ref{fig:predict}a plots the gain of every model and speed against the reach. The correlation is 0.98, and for all moving models except RWP the gain grows by about 10.4\% for each additional SBS within reach. We compared five candidate predictors by the $R^2$ of a straight-line fit and by the error when the line is fitted without one model and used to predict that model. The reach gives $R^2=0.967$ and a leave-one-model-out error of 1.6 percentage points; the measured mean speed gives 0.844 and 3.5 points, the probability of staying at least $D_s$ in the current cell 0.859 and 3.3, the handover rate 0.784 and 4.1, and the logarithm of the sojourn time 0.728 and 4.5. Speed does not explain the spread even when it is measured rather than nominal: the four models whose measured speed is 10~m/s give gains from 13.3\% (Gauss-Markov) to 20.6\% (Manhattan), and at a measured 5~m/s the gains range from 6.8\% to 11.9\%. The L\'evy walk at a nominal 20~m/s has the reach (1.42) and the gain (1.8\%) of the other models at 2~m/s. Reach also changes at a fixed speed. With random walkers at 5~m/s, we varied the cell side (100, 200 and 250~m), the deadline (30, 60 and 120~s) and $D_s$ (5, 10 and 20~s), 27 configurations with 5 seeds each. The reach ranges from 0.5 to 5.4 and the gain from 0 to 43\%. The reach explains it with $R^2=0.98$ and about 10.2\% per additional SBS, close to the 10.4\% of the main sweep; the handover rate explains it with $R^2=0.17$ and the probability of staying $D_s$ in the current cell with 0.02. In the same way, raising the probability that a Markov-cell user stays in its cell from 0 to 0.9 at 10~m/s lowers the reach from 2.47 to 1.35 and the gain from 16.7\% to 2.3\%.
+\emph{Reach predicts the gain better than speed does.} Fig.~\ref{fig:predict}a plots the gain of every model and speed against the reach. The correlation is 0.98, and for all moving models except RWP the gain grows by about 10.4\% for each additional SBS within reach. We compared five candidate predictors by the $R^2$ of a straight-line fit and by the error when the line is fitted without one model and used to predict that model. The reach gives $R^2=0.967$ and a leave-one-model-out error of 1.6 percentage points; the measured mean speed gives 0.844 and 3.5 points, the probability of staying at least $D_s$ in the current cell 0.859 and 3.3, the handover rate 0.784 and 4.1, and the logarithm of the sojourn time 0.728 and 4.5. Speed does not explain the spread even when it is measured rather than nominal: the four models whose measured speed is 10~m/s give gains from 13.3\% (Gauss-Markov) to 20.6\% (Manhattan), and at a measured 5~m/s the gains range from 6.8\% to 11.9\%. The L\'evy walk at a nominal 20~m/s has the reach (1.42) and the gain (1.8\%) of the other models at 2~m/s. 
 
-\emph{How evenly the caches are shared also matters.} RWP falls below the line of Fig.~\ref{fig:predict}a. At 10~m/s its reach (2.14) is close to that of Gauss-Markov (2.29), but its gain is 8.9\% against 13.3\%. Its users concentrate in the center, so the cells they reach are mostly the same central cells: 56\% of the off-diagonal reach of $\mathbf{W}$ points to the central nine cells, against 39\% to 46\% for the other moving models (5~m/s, mean of 10 seeds). A central cache serves users from several neighbors and cannot complement each of them, so the reach of RWP buys less diversity. Its gain does not recover at higher nominal speeds either: at 30 and 45~m/s the pauses keep its measured speed at 10.6 and 12.2~m/s, its reach falls to 1.82 and 1.69, and its gain to 4.3\% and 3.8\%. To separate the two effects, we compare each gain with an \emph{ideal-diversity reference}: the gain a single user would see if the reach times $C$ distinct files it can use were the most popular ones. Over the speeds of 5~m/s and above, the mobility-aware placement achieves 55\% of this reference under the Manhattan model, 49\% under the Markov cell model, 44\% under the random walk, 41\% under Gauss-Markov, 29\% under RWP and 17\% under the L\'evy walk (Fig.~\ref{fig:predict}b). Reach sets how much diversity a user could use; how the caches are shared among users sets how much of it a single placement can deliver.
+\emph{Reach at a fixed speed.} With random walkers at 5~m/s, we varied the cell side (100, 200 and 250~m), the deadline (30, 60 and 120~s) and $D_s$ (5, 10 and 20~s), 27 configurations with 5 seeds each. The reach ranges from 0.5 to 5.4 and the gain from 0 to 43\%. The reach explains it with $R^2=0.98$ and about 10.2\% per additional SBS, close to the 10.4\% of the main sweep; the handover rate explains it with $R^2=0.17$ and the probability of staying $D_s$ in the current cell with 0.02.  In the same way, raising the probability that a Markov-cell user stays in its cell from 0 to 0.9 at 10~m/s lowers the reach from 2.47 to 1.35 and the gain from 16.7\% to 2.3\%.
+
+\emph{How evenly the caches are shared also matters.} RWP falls below the line of Fig.~\ref{fig:predict}a. At 10~m/s its reach (2.14) is close to that of Gauss-Markov (2.29), but its gain is 8.9\% against 13.3\%. Its users concentrate in the center, so the cells they reach are mostly the same central cells: 56\% of the off-diagonal reach of $\mathbf{W}$ points to the central nine cells, against 39\% to 46\% for the other moving models (5~m/s, mean of 10 seeds). A central cache serves users from several neighbors and cannot complement each of them, so the reach of RWP buys less diversity. Its gain does not recover at higher nominal speeds either: at 30 and 45~m/s the pauses keep its measured speed at 10.6 and 12.2~m/s, its reach falls to 1.82 and 1.69, and its gain to 4.3\% and 3.8\%. To separate the two effects, we compare each gain with an \emph{ideal-diversity reference}: the gain a single user would see if the $kC$ distinct files it can use, with $k$ the reach, were the most popular ones,
+\begin{equation}
+G^{\star}(k)=\frac{\sum_{n\le kC}p_n}{\sum_{n\le C}p_n}-1\ \ \text{for } k\ge1,\qquad G^{\star}(k)=0\ \ \text{for } k<1.
+\label{eq:ideal}
+\end{equation} Over the speeds of 5~m/s and above, the mobility-aware placement achieves 55\% of this reference under the Manhattan model, 49\% under the Markov cell model, 44\% under the random walk, 41\% under Gauss-Markov, 29\% under RWP and 17\% under the L\'evy walk (Fig.~\ref{fig:predict}b). Reach sets how much diversity a user could use; how the caches are shared among users sets how much of it a single placement can deliver.
 
 \emph{The snapshot metric reverses the conclusion.} The snapshot hit ratio of the same placement falls below MPC as speed grows, to 0.317 under the Manhattan model at 20~m/s, 24.4\% below MPC (Fig.~\ref{fig:sbs}b). A paper that reported only the snapshot ratio would conclude that the mobility-aware placement is worse than MPC, while the effective ratio shows it is 29.4\% better. The snapshot ratio counts only the cache at the request instant, so it penalizes a placement that relies on the next cells for the files it does not hold.
 
-\emph{Whether reactive caching gains depends on the delivery rule.} Judged by the same any-cell rule as the proactive placements, LRU also gains from mobility: its effective hit ratio rises from 0.239 for static users to between 0.324 (RWP) and 0.421 (Manhattan) at 20~m/s, and LFU rises from 0.265 to between 0.339 and 0.431 (Fig.~\ref{fig:sbs}c). Each LRU cache holds the recent requests of the users passing through its cell, so neighboring caches differ and a moving user sees more distinct files. Both stay below MPC, because a reactive cache spends space on files requested once. Many papers instead let a reactive cache serve a request only from the cell where it was made (LRU-s). Under that rule the effective ratio falls from 0.239 to between 0.061 (Manhattan) and 0.146 (RWP) at 20~m/s, and to 0.203 under the L\'evy walk. Its snapshot ratio stays between 0.235 and 0.240, and the product of the snapshot ratio and the probability that a user stays at least $D_s$ in its current cell reproduces its effective ratio within 0.003 for every model and speed. The loss is then the interruption mechanism of Section~\ref{subsec:mech-interrupt}. The same LRU caches thus gain or lose with mobility depending on the delivery rule a paper assumes, and the rule should be stated with the result.
+\emph{Whether reactive caching gains depends on the delivery rule.} Judged by the same any-cell rule as the proactive placements, LRU also gains from mobility: at 20~m/s its effective hit ratio rises from 0.239 for static users to between 0.324 (RWP) and 0.421 (Manhattan), and to 0.274 under the L\'evy walk; LFU rises from 0.265 to between 0.339 and 0.431, and to 0.294 (Fig.~\ref{fig:sbs}c). Each LRU cache holds the recent requests of the users passing through its cell, so neighboring caches differ and a moving user sees more distinct files. Both stay below MPC up to 10~m/s, because a reactive cache spends space on files requested once; at 20~m/s under the Manhattan model they reach it (LRU 0.421, LFU 0.431). Many papers instead let a reactive cache serve a request only from the cell where it was made (LRU-s). Under that rule the effective ratio falls from 0.239 to between 0.061 (Manhattan) and 0.146 (RWP) at 20~m/s, and to 0.203 under the L\'evy walk. Its snapshot ratio stays between 0.235 and 0.240, and the product of the snapshot ratio and the probability that a user stays at least $D_s$ in its current cell reproduces its effective ratio within 0.003 for every model and speed. The loss is then the interruption mechanism of Section~\ref{subsec:mech-interrupt}. The same LRU caches thus gain or lose with mobility depending on the delivery rule a paper assumes, and the rule should be stated with the result.
 
 \emph{Other parameter values.} We also changed one parameter of Table~\ref{tab:params} at a time to a lower and a higher value: the cell side (100 and 250~m), the deadline (30 and 120~s), $D_s$ (5 and 20~s), the Zipf exponent (0.6 and 1.0), the cache size (20 and 100 files) and the number of users (100 and 400), with all seven models at 5 and 20~m/s and 3 seeds. In 10 of the 12 cases every conclusion above holds: the Manhattan model gives the largest gain at 20~m/s and the L\'evy walk the smallest, the reach explains the gain with $R^2$ between 0.95 and 0.98, the snapshot ratio of the mobility-aware placement falls below MPC, and LRU gains under the any-cell rule while LRU-s loses. The gain per additional SBS changes with the popularity skew, as the ideal-diversity reference predicts: 17.7\% for $\gamma=0.6$ and 5.2\% for $\gamma=1.0$, against 7.4\% to 11.3\% for the other cases. The two exceptions are 100~m cells and $D_s=20$~s. There, at 20~m/s, few users stay long enough in any cell to complete a delivery. Under the random walk, Gauss-Markov, Markov cell and Manhattan models the reach drops below one (to 0 for the Manhattan model with 100~m cells, whose users never stop inside a cell), and mobility hurts every small-cell policy: MPC falls from 0.42 to between 0 and 0.33, and LRU loses even under the any-cell rule. Only RWP and the L\'evy walk, whose pauses keep the reach between 1.0 and 1.5, stay close to the static network. The mobility-aware gain is then at most 2.3\%. The reach predicts this regime too.
 
@@ -547,7 +553,7 @@ Fig.~\ref{fig:d2d}a--c reproduces the three conclusions found in the literature,
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_predict.pdf}
-\caption{What predicts the outcome, one point per model and speed. (a) Gain of the mobility-aware placement over MPC against the measured reach; the dotted line is fitted through the origin to all moving models except RWP, the dashed line is the ideal-diversity reference, and the star is the GeoLife trace (Section~\ref{subsec:trace}). (b) The same gain against the ideal-diversity reference, for the main sweep and for the runs that vary the cell size, the deadline, $D_s$ and the other parameters of Table~\ref{tab:params}; the dotted lines mark 25\% and 50\% of the reference. (c) Share of requests served by peers in all 210 D2D configurations (seven models, six speeds, five transfer times), predicted by~\eqref{eq:d2dpred} with the usable-contact probability $g(D_d)$ of~\eqref{eq:gdd} against the simulation, log scale; the line is equality.}
+\caption{What predicts the outcome, one point per model and speed. (a) Gain of the mobility-aware placement over MPC against the measured reach; the dotted line, $10.4\%\times(\text{reach}-1)$, is fitted to all moving models except RWP, the dashed line is the ideal-diversity reference, and the star is the GeoLife trace (Section~\ref{subsec:trace}). (b) The same gain against the ideal-diversity reference, for the main sweep and for the runs that vary the cell size, the deadline, $D_s$ and the other parameters of Table~\ref{tab:params}; the dotted lines mark 25\% and 50\% of the reference. (c) Share of requests served by peers in all 210 D2D configurations (seven models, six speeds, five transfer times), predicted by~\eqref{eq:d2dpred} with the usable-contact probability $g(D_d)$ of~\eqref{eq:gdd} against the simulation, log scale; the line is equality.}
 \label{fig:predict}
 \end{figure*}
 
@@ -570,7 +576,7 @@ Equation~\eqref{eq:gdd} also explains the crossover. For a short transfer, $g$ i
 
 We repeat the experiments with the GeoLife GPS trajectories of 182 users in Beijing~\cite{zheng2010geolife}. Split at gaps over 60~s and resampled at 1~s, they give 2093 one-hour windows from 103 users. Few stay inside one 1~km square of the city, so each window is shifted to a random start and folded into the square by reflection at its edges. This keeps real speeds, pauses and turns, but not the users' relative positions, so D2D contacts come from real movement placed at random. Each run draws 200 windows (10 seeds), and the placement is trained on an independent draw.
 
-The trace users move at 11.8~m/s on average, yet their reach is only 1.69 and the gain over MPC is 3.8\% (0.420 against 0.404), against 13\% to 21\% for the synthetic models at a measured 10~m/s. The average hides two groups: 11\% of the windows move slower than 0.2~m/s and 26\% faster than 20~m/s. The gain is 21\% of the ideal-diversity reference, close to RWP, and below the line of Fig.~\ref{fig:predict}a (7.1\%): a single mean reach overstates what a mixed population can use. The other conclusions hold: the snapshot ratio of the placement (0.397) is below MPC, LRU gains under the any-cell rule (0.286 against 0.239 for static users) and LRU-s loses (0.145), and the placement's hits complete later (16.9~s against 14.8~s). For D2D the offloading ratio falls from 0.430 with $D_d=2$~s to 0.099 with $D_d=30$~s, and the prediction~\eqref{eq:d2dpred} with the measured $g(D_d)$ reproduces it with a mean absolute error of 0.008 over the 50 runs, against 0.005 for the synthetic models.
+The trace users move at 11.8~m/s on average, yet their reach is only 1.69, and the mobility-aware placement gains 3.8\% over MPC (0.420 against 0.404), against 13\% to 21\% for the synthetic models at a measured 10~m/s. The average hides two groups: 11\% of the windows move slower than 0.2~m/s and 26\% faster than 20~m/s. The gain is 21\% of the ideal-diversity reference, close to RWP, and below the line of Fig.~\ref{fig:predict}a (7.1\%): a single mean reach overstates what a mixed population can use. The other conclusions hold: the snapshot ratio of the placement (0.397) is below that of MPC (0.420), LRU gains under the any-cell rule (0.286 against 0.239 for static users) and LRU-s loses (0.145), and the placement's hits complete later (16.9~s against 14.8~s). For D2D the offloading ratio falls from 0.430 with $D_d=2$~s to 0.099 with $D_d=30$~s, and the prediction~\eqref{eq:d2dpred} with the measured $g(D_d)$ reproduces it with a mean absolute error of 0.008 over the 50 runs, against 0.005 for the synthetic models.
 
 \subsection{Training on the Wrong Model}
 \label{subsec:mismatch}
@@ -608,21 +614,21 @@ Mismatch is costly when the training model moves more than the actual users. A p
 
 \begin{table}[t]
 \centering
-\caption{Effective hit ratio with 70\% static users and 30\% random walkers, mean of 10 seeds}
+\caption{Effective hit ratio with 70\% static users and 30\% random walkers, mean of 10 seeds. MA (mix) is trained on an independent run of the same mix, MA (movers) on a population in which every user moves.}
 \label{tab:mixed}
 \footnotesize
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{2.6pt}
 \begin{tabular}{rccccccc}
 \hline
-$v$ & MPC & MA, & MA, & Blend & Prob & LRU & LRU-s \\
-(m/s) & & mix & movers & & & & \\
+$v$ & MPC & MA & MA & Blend & Prob & LRU & LRU-s \\
+(m/s) & & (mix) & (movers) & & & & \\
 \hline
-1 & 0.420 & 0.421 & 0.419 & 0.421 & 0.420 & 0.242 & 0.235 \\
-2 & 0.420 & 0.421 & 0.418 & 0.421 & 0.419 & 0.247 & 0.232 \\
-5 & 0.420 & 0.420 & 0.412 & 0.421 & 0.421 & 0.259 & 0.224 \\
-10 & 0.420 & 0.423 & 0.406 & 0.426 & 0.421 & 0.275 & 0.211 \\
-20 & 0.420 & 0.422 & 0.397 & 0.428 & 0.420 & 0.283 & 0.186 \\
+1 & .420 & .421 & .419 & .421 & .420 & .242 & .235 \\
+2 & .420 & .421 & .418 & .421 & .419 & .247 & .232 \\
+5 & .420 & .420 & .412 & .421 & .421 & .259 & .224 \\
+10 & .420 & .423 & .406 & .426 & .421 & .275 & .211 \\
+20 & .420 & .422 & .397 & .428 & .420 & .283 & .186 \\
 \hline
 \end{tabular}
 \end{table}
@@ -640,7 +646,7 @@ Trained on the mix, the mobility-aware placement gains little: $0.9\pm0.7$\% ove
 
 Fig.~\ref{fig:static} sweeps the static share from 0 to 100\%. The gain of the placement trained on the mix shrinks steadily as the share grows, from 15.0\% with no static users to 3.3\% with half of them static at 10~m/s (19.3\% to 4.5\% at 20~m/s), and vanishes from about 80\%. The placement trained on movers follows it while most users move, crosses below MPC between 50\% and 60\% static users, and ends 11.7\% (10~m/s) and 16.2\% (20~m/s) below MPC when nobody moves. The blend gives up about 3\% of the gain when every user moves but beats the fully greedy placement once 30\% to 40\% of the users are static. The probabilistic placement stays below both mobility-aware placements throughout.
 
-Two conclusions follow. A mobility-aware placement should be trained on the whole population, including the users who do not move, and when the population mixes both, it should be checked against the oblivious baseline, because a diversity-seeking placement can do worse than MPC for users who stay put. Reserving part of every cache for the most popular files is a cheap hedge: here it kept a gain where the fully greedy placement had almost none. Gains measured for all-moving populations, here and in the surveyed papers, are therefore likely to overstate the gain in a network where most users are static.
+A mobility-aware placement should therefore be trained on the whole population, including the users who do not move, and when the population mixes both, it should be checked against the oblivious baseline, because a diversity-seeking placement can do worse than MPC for users who stay put. Reserving part of every cache for the most popular files is a cheap hedge: here it kept a gain where the fully greedy placement had almost none. Gains measured for all-moving populations, here and in the surveyed papers, are therefore likely to overstate the gain in a network where most users are static.
 
 % ===== sections/sec7_lessons =====
 % ============================================================
@@ -687,7 +693,7 @@ Item & Why it matters & How to report or measure \\
 \label{sec:open}
 
 \subsection{Traces That Can Be Shared and Swept}
-Trace-driven evaluation keeps the regularity of real movement, but a result holds for one city and one period, and the trace cannot be slowed down or sped up. The public datasets that appear in the caching literature are few: pedestrian GPS trajectories~\cite{zheng2010geolife}, taxi traces~\cite{piorkowski2009parsimonious}, and simulator output from SUMO~\cite{lopez2018sumo}. Several papers rely on traces that are not public. Section~\ref{sec:benchmark} suggests a practical middle path. The gain depends on a few statistics: the reach over the deadline, the probability of staying in the current cell, and the contact-length distribution. A synthetic model fitted to these statistics of a trace should reproduce the gain of the trace and can still be swept. Whether it does is open. RWP and the GeoLife trace (Sections~\ref{subsec:res-sbs} and~\ref{subsec:trace}) already show that a mean is not enough: how evenly the reach is spread over cells and over users matters too.
+Trace-driven evaluation keeps the regularity of real movement, but a result holds for one city and one period, and the trace cannot be slowed down or sped up. The public datasets that appear in the caching literature are few: GPS trajectories~\cite{zheng2010geolife}, taxi traces~\cite{piorkowski2009parsimonious}, and simulator output from SUMO~\cite{lopez2018sumo}. Several papers rely on traces that are not public. Section~\ref{sec:benchmark} suggests a practical middle path. The gain depends on a few statistics: the reach over the deadline, the probability of staying in the current cell, and the contact-length distribution. A synthetic model fitted to these statistics of a trace should reproduce the gain of the trace and can still be swept. Whether it does is open. RWP and the GeoLife trace (Sections~\ref{subsec:res-sbs} and~\ref{subsec:trace}) already show that a mean is not enough: how evenly the reach is spread over cells and over users matters too.
 
 \subsection{Mobility-Prediction Uncertainty}
 Proactive caching under demand uncertainty has fundamental bounds~\cite{tadrous2016optimal}. The corresponding bounds for uncertainty in where users will be are missing, even though prediction-driven schemes are common in vehicular and UAV caching. Robustness is usually tested, if at all, by perturbing one input~\cite{mahmood2019rich}. Section~\ref{subsec:mismatch} shows that training on the wrong mobility model can erase the advantage of a mobility-aware placement, so a bound that couples the prediction error with the caching gain would be directly useful in practice. Stated in terms of the error in $\mathbf{W}$, it would tell an operator when MPC is the safer choice.
@@ -696,7 +702,7 @@ Proactive caching under demand uncertainty has fundamental bounds~\cite{tadrous2
 Most papers, and our benchmark, draw requests from one popularity law everywhere. When demand depends on place and time, as it does for location-based content, mobility changes both where a request is served and what is requested. Models that couple the two are rare. A first step is to let popularity differ between cells and ask whether the reach still predicts the gain, since reaching a cell with different demand adds requests as well as a cache.
 
 \subsection{Human-Like and Mixed Mobility}
-L\'evy walks and SLAW reproduce the heavy-tailed flights and pauses observed in GPS traces~\cite{rhee2011levy,lee2009slaw}, yet no coded caching analysis uses them. Real cells also mix pedestrians, cars and buses, and people often move in groups, as in the group mobility models reviewed by Camp \emph{et al.}~\cite{camp2002survey}. How these mixtures change contact and sojourn statistics, and hence the gain, is unexplored. Section~\ref{subsec:mixed} gives one data point: with 70\% static users the mobility-aware gain nearly vanishes, and a placement trained on moving users falls below MPC. Learning a placement for a population whose mix of static, walking and driving users changes over the day is open.
+L\'evy walks and SLAW reproduce the heavy-tailed flights and pauses observed in GPS traces~\cite{rhee2011levy,lee2009slaw}, yet no coded caching analysis uses them. Real cells also mix pedestrians, cars and buses, and people often move in groups, as in the group mobility models reviewed by Camp \emph{et al.}~\cite{camp2002survey}. How these mixtures change contact and sojourn statistics, and hence the gain, is unexplored. Sections~\ref{subsec:trace} and~\ref{subsec:mixed} give two data points: with 70\% static users the mobility-aware gain nearly vanishes and a placement trained on moving users falls below MPC, and the GeoLife users, who mix long stays with fast trips, gain far less than their mean speed suggests. Learning a placement for a population whose mix of static, walking and driving users changes over the day is open.
 
 \subsection{Two Moving Tiers}
 UAV caching adds a second source of mobility. Some papers move the cache to follow predicted user positions~\cite{chen2017sky}; others plan the UAV path over static users~\cite{xu2018overcoming}. A cache that moves while its users also move, with both trajectories partly controllable or predictable, has not been analyzed in the coded literature.
@@ -715,15 +721,15 @@ Edge caches increasingly hold computation results, machine learning models and c
 \section{Conclusion}
 \label{sec:conclusion}
 
-We surveyed how edge caching models user mobility, classified 24 caching studies by model and by how their decisions use mobility, and organized their conflicting findings around four mechanisms. The question in the title has no single answer. Mobility can help or hurt, and a MATLAB benchmark with seven mobility models shows when.
+We surveyed how edge caching models user mobility, classified 24 caching studies by model and by how their decisions use mobility, and organized their conflicting findings around four mechanisms. Mobility can help or hurt the caching gain, and a benchmark with seven mobility models and a GPS trace shows when.
 
 \emph{Small-cell caching.} Mobility helps a placement that spreads different files over neighboring cells. Its gain over most-popular caching ranges from 1.8\% to 29.4\% across models at a nominal 20~m/s, costs a few seconds of delivery delay, and grows by about 10.4\% for each additional cell a user can reach before the deadline. Reactive caching gains from mobility when it may deliver from any cell, and loses exactly the deliveries that a handover interrupts when it may deliver only from the serving cell.
 
 \emph{D2D caching.} Mobility helps short transfers and hurts long ones, and in between the effect is non-monotone. The offloading ratio follows from the contact-length distribution through a closed-form expression, with a mean error of 0.005, also out of sample.
 
-\emph{Evaluation choices.} The metric and the user population can reverse a conclusion. The snapshot hit ratio reports a loss where deliveries show a gain, and when most users are static the mobility-aware gain nearly disappears, a placement trained on moving users does worse than most-popular caching, and keeping half of each cache for the most popular files recovers part of the gain.
+\emph{Evaluation choices.} The metric, the delivery rule and the user population can each reverse a conclusion. The snapshot hit ratio reports a loss where deliveries show a gain, and when most users are static the mobility-aware gain nearly disappears, a placement trained on moving users does worse than most-popular caching, and keeping half of each cache for the most popular files recovers part of the gain. Users in the GeoLife trace, who mix long stays with fast trips, use less of their reach than any synthetic model at the same mean speed.
 
-Results obtained under different models become comparable once a paper reports the reach, the probability of staying in the current cell and the contact-length distribution, together with a delivery-aware hit ratio (Section~\ref{sec:lessons}). The most pressing open problems are trace-calibrated models that can still be swept and bounds on the gain under mobility-prediction error (Section~\ref{sec:open}).
+Results obtained under different models become comparable once a paper reports the reach, the probability of staying in the current cell and the contact-length distribution, together with a delivery-aware hit ratio and the delivery rule (Section~\ref{sec:lessons}). The most pressing open problems are trace-calibrated models that can still be swept and bounds on the gain under mobility-prediction error (Section~\ref{sec:open}).
 
 
 % ===== sections/declarations =====
@@ -731,23 +737,18 @@ Results obtained under different models become comparable once a paper reports t
 % Declarations required by Elsevier (before the references)
 % ============================================================
 
-\section*{CRediT authorship contribution statement}
-% CONFIRM: roles to be checked by both authors before submission
+\par\medskip\noindent\textbf{CRediT authorship contribution statement.} % CONFIRM: roles to be checked by both authors before submission
 \textbf{Sameh Hosny:} Conceptualization, Methodology, Software, Formal analysis, Investigation, Data curation, Visualization, Writing -- original draft. \textbf{John Tadrous:} Conceptualization, Validation, Writing -- review \& editing.
 
-\section*{Declaration of competing interest}
-% CONFIRM: standard Elsevier statement
+\par\medskip\noindent\textbf{Declaration of competing interest.} % CONFIRM: standard Elsevier statement
 The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
-\section*{Funding}
-% CONFIRM: no grant supported this work
+\par\medskip\noindent\textbf{Funding.} % CONFIRM: no grant supported this work
 This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
 
-\section*{Data availability}
-The benchmark code, the coded study table and the simulation results are available at \url{https://github.com/sshawky78AUA/mobility-edge-caching}. The GeoLife trajectories are available from Microsoft Research under its license, which does not allow redistribution; the repository contains the script that builds the trace input from them.
+\par\medskip\noindent\textbf{Data availability.} The benchmark code, the coded study table and the simulation results are available at \url{https://github.com/sshawky78AUA/mobility-edge-caching}. The GeoLife trajectories are available from Microsoft Research under its license, which does not allow redistribution; the repository contains the script that builds the trace input from them.
 
-\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
-During the preparation of this work the authors used Claude (Anthropic) to help write and debug the simulation code, run and summarize the simulations, check references, and edit the text for language and structure. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article.
+\par\medskip\noindent\textbf{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process.} During the preparation of this work the authors used Claude (Anthropic) to help write and debug the simulation code, run and summarize the simulations, check references, and edit the text for language and structure. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article.
 
 
 \setlength{\bibsep}{0pt plus 0.3pt}

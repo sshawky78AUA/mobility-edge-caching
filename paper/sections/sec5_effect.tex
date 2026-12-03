@@ -5,7 +5,7 @@
 \section{Effect of Mobility on the Caching Gain}
 \label{sec:effect}
 
-The coded studies disagree on whether mobility raises or lowers the caching gain. Some find that it helps~\cite{krishnan2017mobility,wang2018exploiting,guan2014mobicacher,alnagar2022mobility}, some that it hurts~\cite{jarray2016mobility,semiari2018caching}, and one that the best placement shifts with speed in a non-monotone way~\cite{wang2017mobility}. We trace the disagreement to four mechanisms, summarized in Table~\ref{tab:mechanisms}, and each model contains only some of them.
+The coded studies disagree on whether mobility raises or lowers the caching gain. Some find that it helps~\cite{krishnan2017mobility,wang2018exploiting,guan2014mobicacher,alnagar2022mobility}, some that it hurts~\cite{jarray2016mobility,semiari2018caching}, and one that the best placement shifts with speed in a non-monotone way~\cite{wang2017mobility}. We organize the disagreement around four mechanisms, summarized in Table~\ref{tab:mechanisms}; each model contains only some of them.
 
 \begin{table*}[t]
 \centering
@@ -38,7 +38,7 @@ When a contact or a sojourn ends before the file arrives, the transfer is lost. 
 \subsection{Duplication Versus Diversity}
 \label{subsec:mech-diversity}
 
-If every cache stores the same popular files, meeting more caches adds nothing. Wang \emph{et al.}~\cite{wang2017mobility} show that users moving very slowly or very fast should cache the most popular files, while users at medium speed should cache less popular ones to avoid duplication. Our reading is that diversity pays only when a user meets several distinct caches before the deadline, but not so many that the popular files are within reach anyway. Ozfatura and G\"und\"uz~\cite{ozfatura2020mobility} find similarly that the value of spreading coded segments depends on how many cells a user can reach. The reported effect of mobility therefore depends on the caching policy as well as the model: most-popular caching sees little benefit from mobility, a diversity-seeking placement can see a large one.
+If every cache stores the same popular files, meeting more caches adds nothing. Wang \emph{et al.}~\cite{wang2017mobility} show that users moving very slowly or very fast should cache the most popular files, while users at medium speed should cache less popular ones to avoid duplication. Our reading is that diversity pays only when a user meets several distinct caches before the deadline. For D2D, Wang \emph{et al.} find that it stops paying when a user meets so many devices that the popular files are within reach anyway; for small cells, Section~\ref{subsec:res-sbs} finds the gain still growing at the largest reach we tested. Ozfatura and G\"und\"uz~\cite{ozfatura2020mobility} find similarly that the value of spreading coded segments depends on how many cells a user can reach. The reported effect of mobility therefore depends on the caching policy as well as the model: most-popular caching sees little benefit from mobility, a diversity-seeking placement can see a large one.
 
 \subsection{Unpredictable Movement}
 \label{subsec:mech-predict}

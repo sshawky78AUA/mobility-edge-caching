@@ -197,8 +197,8 @@ def fig_predict(raw, P):
                 color="#2b2b28", markeredgecolor="white", markeredgewidth=0.5)
         ax.annotate("GeoLife", (tr.mean_reach, 100 * (tr.eff_ma / tr.eff_mpc - 1)),
                     xytext=(6, -3), textcoords="offset points", fontsize=6.5, color="#2b2b28")
-    ax.text(0.04, 0.95, "Dashed: ideal diversity\nDotted: %.1f%% per extra SBS" % k,
-            fontsize=6.3, color="#2b2b28", transform=ax.transAxes, va="top")
+    ax.text(0.97, 0.97, "Dashed: ideal diversity\nDotted: %.1f%% per extra SBS" % k,
+            fontsize=6.3, color="#2b2b28", transform=ax.transAxes, va="top", ha="right")
     if not AUTO:
         ax.set_xlim(0.95, 3.4); ax.set_ylim(-1, 32)
     ax.set_xlabel("Reach (SBSs usable before deadline)")
