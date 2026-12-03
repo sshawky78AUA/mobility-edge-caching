@@ -155,7 +155,35 @@ G^{\star}(k)=\frac{\sum_{n\le kC}p_n}{\sum_{n\le C}p_n}-1\ \ \text{for } k\ge1,\
 
 \emph{Whether reactive caching gains depends on the delivery rule.} Judged by the same any-cell rule as the proactive placements, LRU also gains from mobility: at 20~m/s its effective hit ratio rises from 0.239 for static users to between 0.324 (RWP) and 0.421 (Manhattan), and to 0.274 under the L\'evy walk; LFU rises from 0.265 to between 0.339 and 0.431, and to 0.294 (Fig.~\ref{fig:sbs}c). Each LRU cache holds the recent requests of the users passing through its cell, so neighboring caches differ and a moving user sees more distinct files. Both stay below MPC up to 10~m/s, because a reactive cache spends space on files requested once; at 20~m/s under the Manhattan model they reach it (LRU 0.421, LFU 0.431). Many papers instead let a reactive cache serve a request only from the cell where it was made (LRU-s). Under that rule the effective ratio falls from 0.239 to between 0.061 (Manhattan) and 0.146 (RWP) at 20~m/s, and to 0.203 under the L\'evy walk. Its snapshot ratio stays between 0.235 and 0.240, and the product of the snapshot ratio and the probability that a user stays at least $D_s$ in its current cell reproduces its effective ratio within 0.003 for every model and speed. The loss is then the interruption mechanism of Section~\ref{subsec:mech-interrupt}. The same LRU caches thus gain or lose with mobility depending on the delivery rule a paper assumes, and the rule should be stated with the result.
 
-\emph{Other parameter values.} We also changed one parameter of Table~\ref{tab:params} at a time to a lower and a higher value: the cell side (100 and 250~m), the deadline (30 and 120~s), $D_s$ (5 and 20~s), the Zipf exponent (0.6 and 1.0), the cache size (20 and 100 files) and the number of users (100 and 400), with all seven models at 5 and 20~m/s and 3 seeds. In 10 of the 12 cases every conclusion above holds: the Manhattan model gives the largest gain at 20~m/s and the L\'evy walk the smallest, the reach explains the gain with $R^2$ between 0.95 and 0.98, the snapshot ratio of the mobility-aware placement falls below MPC, and LRU gains under the any-cell rule while LRU-s loses. The gain per additional SBS changes with the popularity skew, as the ideal-diversity reference predicts: 17.7\% for $\gamma=0.6$ and 5.2\% for $\gamma=1.0$, against 7.4\% to 11.3\% for the other cases. The two exceptions are 100~m cells and $D_s=20$~s. There, at 20~m/s, few users stay long enough in any cell to complete a delivery. Under the random walk, Gauss-Markov, Markov cell and Manhattan models the reach drops below one (to 0 for the Manhattan model with 100~m cells, whose users never stop inside a cell), and mobility hurts every small-cell policy: MPC falls from 0.42 to between 0 and 0.33, and LRU loses even under the any-cell rule. Only RWP and the L\'evy walk, whose pauses keep the reach between 1.0 and 1.5, stay close to the static network. The mobility-aware gain is then at most 2.3\%. The reach predicts this regime too.
+\begin{table}[t]
+\centering
+\caption{One parameter changed at a time: range of the mobility-aware gain over MPC across the six moving models (\%), gain per additional SBS within reach (\%) and $R^2$ of the reach fit. Three seeds per point; the first row is the main sweep.}
+\label{tab:sens}
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{llcccc}
+\hline
+Changed & Value & Gain, 5~m/s & Gain, 20~m/s & Per SBS & $R^2$ \\
+\hline
+Table~\ref{tab:params} & & 1.9 to 11.9 & 1.8 to 29.4 & 10.4 & 0.97 \\
+Cell side & 100~m & 5.0 to 27.1 & $-$0.2 to 2.3 & 10.5 & 0.87 \\
+ & 250~m & 1.1 to 7.9 & 1.5 to 23.2 & 10.5 & 0.96 \\
+Deadline $T_d$ & 30~s & 0.3 to 1.7 & 0.6 to 6.7 & 7.4 & 0.98 \\
+ & 120~s & 6.9 to 27.3 & 6.8 to 57.3 & 9.8 & 0.97 \\
+$D_s$ & 5~s & 3.5 to 15.4 & 3.8 to 43.3 & 10.5 & 0.97 \\
+ & 20~s & 0.5 to 2.8 & $-$0.5 to 0.6 & 1.7 & 0.55 \\
+Zipf $\gamma$ & 0.6 & 5.0 to 20.6 & 4.2 to 53.1 & 17.7 & 0.95 \\
+ & 1.0 & 0.8 to 5.7 & 0.9 to 15.5 & 5.2 & 0.96 \\
+SBS cache $C$ & 20 & 2.2 to 13.4 & 2.5 to 33.8 & 11.3 & 0.95 \\
+ & 100 & 1.4 to 9.8 & 1.9 to 26.7 & 8.8 & 0.96 \\
+Users $U$ & 100 & 1.8 to 13.2 & 2.5 to 31.6 & 10.5 & 0.95 \\
+ & 400 & 2.1 to 11.3 & 1.7 to 30.1 & 10.1 & 0.96 \\
+\hline
+\end{tabular}
+\end{table}
+
+\emph{Other parameter values.} We also changed one parameter of Table~\ref{tab:params} at a time to a lower and a higher value (Table~\ref{tab:sens}): the cell side (100 and 250~m), the deadline (30 and 120~s), $D_s$ (5 and 20~s), the Zipf exponent (0.6 and 1.0), the cache size (20 and 100 files) and the number of users (100 and 400), with all seven models at 5 and 20~m/s and 3 seeds. In 10 of the 12 cases every conclusion above holds: the Manhattan model gives the largest gain at 20~m/s and the L\'evy walk the smallest, the reach explains the gain with $R^2$ between 0.95 and 0.98, the snapshot ratio of the mobility-aware placement falls below MPC, and LRU gains under the any-cell rule while LRU-s loses. The gain per additional SBS changes with the popularity skew, as the ideal-diversity reference predicts: 17.7\% for $\gamma=0.6$ and 5.2\% for $\gamma=1.0$, against 7.4\% to 11.3\% for the other cases. The two exceptions are 100~m cells and $D_s=20$~s. There, at 20~m/s, few users stay long enough in any cell to complete a delivery. Under the random walk, Gauss-Markov, Markov cell and Manhattan models the reach drops below one (to 0 for the Manhattan model with 100~m cells, whose users never stop inside a cell), and mobility hurts every small-cell policy: MPC falls from 0.42 to between 0 and 0.33, and LRU loses even under the any-cell rule. Only RWP and the L\'evy walk, whose pauses keep the reach between 1.0 and 1.5, stay close to the static network. The mobility-aware gain is then at most 2.3\%. The reach predicts this regime too. At 5~m/s the same 100~m cells give gains of up to 27\%, because a user then crosses several small cells within the deadline, so in small cells the gain is non-monotone in speed.
 
 \subsection{D2D Caching}
 \label{subsec:res-d2d}
@@ -199,7 +227,15 @@ Equation~\eqref{eq:gdd} also explains the crossover. For a short transfer, $g$ i
 
 We repeat the experiments with the GeoLife GPS trajectories of 182 users in Beijing~\cite{zheng2010geolife}. Split at gaps over 60~s and resampled at 1~s, they give 2093 one-hour windows from 103 users. Few stay inside one 1~km square of the city, so each window is shifted to a random start and folded into the square by reflection at its edges. This keeps real speeds, pauses and turns, but not the users' relative positions, so D2D contacts come from real movement placed at random. Each run draws 200 windows (10 seeds), and the placement is trained on an independent draw.
 
-The trace users move at 11.8~m/s on average, yet their reach is only 1.69, and the mobility-aware placement gains 3.8\% over MPC (0.420 against 0.404), against 13\% to 21\% for the synthetic models at a measured 10~m/s. The average hides two groups: 11\% of the windows move slower than 0.2~m/s and 26\% faster than 20~m/s. The gain is 21\% of the ideal-diversity reference, close to RWP, and below the line of Fig.~\ref{fig:predict}a (7.1\%): a single mean reach overstates what a mixed population can use. The other conclusions hold: the snapshot ratio of the placement (0.397) is below that of MPC (0.420), LRU gains under the any-cell rule (0.286 against 0.239 for static users) and LRU-s loses (0.145), and the placement's hits complete later (16.9~s against 14.8~s). For D2D the offloading ratio falls from 0.430 with $D_d=2$~s to 0.099 with $D_d=30$~s, and the prediction~\eqref{eq:d2dpred} with the measured $g(D_d)$ reproduces it with a mean absolute error of 0.008 over the 50 runs, against 0.005 for the synthetic models.
+The trace users move at 11.8~m/s on average, yet their reach is only 1.69, and the mobility-aware placement gains 3.8\% over MPC (0.420 against 0.404), against 13\% to 21\% for the synthetic models at a measured 10~m/s. The average hides two groups: 11\% of the windows move slower than 0.2~m/s and 26\% faster than 20~m/s. Fig.~\ref{fig:trace} computes the reach of each one-hour window separately. Up to about 15~m/s the GeoLife windows follow the synthetic models closely, which supports the reach as a model-independent statistic; above that speed, users in vehicles cross a 200~m cell in less than $D_s$, and their reach falls back to 1.55 above 20~m/s, that of a random walker at about 3.5~m/s.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_trace.pdf}
+\caption{Reach against measured mean speed for the 2093 GeoLife windows (gray dots; stars are means over speed bins), compared with the random walk and the Manhattan model of the main sweep.}
+\label{fig:trace}
+\end{figure}
+ The gain is 21\% of the ideal-diversity reference, close to RWP, and below the line of Fig.~\ref{fig:predict}a (7.1\%): a single mean reach overstates what a mixed population can use. The other conclusions hold: the snapshot ratio of the placement (0.397) is below that of MPC (0.420), LRU gains under the any-cell rule (0.286 against 0.239 for static users) and LRU-s loses (0.145), and the placement's hits complete later (16.9~s against 14.8~s). For D2D the offloading ratio falls from 0.430 with $D_d=2$~s to 0.099 with $D_d=30$~s, and the prediction~\eqref{eq:d2dpred} with the measured $g(D_d)$ reproduces it with a mean absolute error of 0.008 over the 50 runs, against 0.005 for the synthetic models.
 
 \subsection{Training on the Wrong Model}
 \label{subsec:mismatch}
@@ -260,12 +296,12 @@ Real cells hold a mix of users who stay and users who move. Table~\ref{tab:mixed
 
 Trained on the mix, the mobility-aware placement gains little: $0.9\pm0.7$\% over MPC at 10~m/s and $0.6\pm0.5$\% at 20~m/s, at the edge of what the runs can resolve. A single placement per cell must serve both groups, and when most requests come from users who stay, the greedy placement keeps the popular files in every cell and behaves almost like MPC. The blend does better: $1.5\pm0.6$\% at 10~m/s and $2.1\pm0.5$\% at 20~m/s, because its fixed half serves the static users and its greedy half the movers. The probabilistic placement, which uses only the mean reach of the population, stays within 0.3\% of MPC. Trained on movers only, the placement diversifies the caches for users who do not move, and it falls below MPC by $1.9\pm0.7$\% at 5~m/s, $3.3\pm0.9$\% at 10~m/s and $5.5\pm1.0$\% at 20~m/s. LRU under the any-cell rule gains less from mobility than with an all-moving population (0.283 against 0.324 to 0.421 at 20~m/s), and LRU-s loses less (0.186 against 0.061 to 0.146).
 
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/fig_static.pdf}
+\includegraphics[width=\columnwidth]{figures/fig_static.pdf}
 \caption{Effective hit ratio against the share of static users (the rest random walkers), mean of 5 seeds with 95\% confidence intervals. The mobility-aware placement is trained on the same mix or on a population in which every user moves.}
 \label{fig:static}
-\end{figure*}
+\end{figure}
 
 Fig.~\ref{fig:static} sweeps the static share from 0 to 100\%. The gain of the placement trained on the mix shrinks steadily as the share grows, from 15.0\% with no static users to 3.3\% with half of them static at 10~m/s (19.3\% to 4.5\% at 20~m/s), and vanishes from about 80\%. The placement trained on movers follows it while most users move, crosses below MPC between 50\% and 60\% static users, and ends 11.7\% (10~m/s) and 16.2\% (20~m/s) below MPC when nobody moves. The blend gives up about 3\% of the gain when every user moves but beats the fully greedy placement once 30\% to 40\% of the users are static. The probabilistic placement stays below both mobility-aware placements throughout.
 

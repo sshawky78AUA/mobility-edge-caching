@@ -277,7 +277,7 @@ def fig_static(path=None):
             (10, "MA, trained on movers", "#eb6834", "v", "-"), (8, "Blend", "#1baf7a", "D", "-"),
             (9, "Prob", "#8a5cc2", "^", "-")]
     speeds = sorted(set(r[:, 1]))
-    fig, axs = plt.subplots(1, len(speeds), figsize=(7.16, 2.1), constrained_layout=True, sharey=True)
+    fig, axs = plt.subplots(1, len(speeds), figsize=(3.5, 2.45), constrained_layout=True, sharey=True)
     axs = np.atleast_1d(axs)
     for ax, v in zip(axs, speeds):
         for c, name, col, mk, ls in cols:
@@ -286,16 +286,46 @@ def fig_static(path=None):
                 d = r[(r[:, 1] == v) & (r[:, 0] == share), c]
                 fr.append(100 * share); mu.append(d.mean())
                 hw.append(1.96 * d.std(ddof=1) / np.sqrt(len(d)) if len(d) > 1 else 0)
-            ax.errorbar(fr, mu, yerr=hw, color=col, marker=mk, ms=3.8, lw=1.2, ls=ls,
+            ax.errorbar(fr, mu, yerr=hw, color=col, marker=mk, ms=3.0, lw=1.0, ls=ls,
                         capsize=1.5, label=name, markeredgecolor="white", markeredgewidth=0.5)
         ax.set_xlabel("Static users (%)")
         ax.set_title("(%s) $v=%g$ m/s" % ("abc"[list(speeds).index(v)], v), loc="left")
         clean(ax)
     axs[0].set_ylabel("Effective hit ratio")
     hs, ls_ = axs[0].get_legend_handles_labels()
-    fig.legend(hs, ls_, loc="outside lower center", ncol=5, frameon=False, fontsize=6.6,
-               handletextpad=0.3, columnspacing=0.9)
+    fig.legend(hs, ls_, loc="outside lower center", ncol=3, frameon=False, fontsize=6.3,
+               handletextpad=0.3, columnspacing=0.8, handlelength=1.6)
     save(fig, "fig_static.pdf")
+
+
+def fig_trace():
+    """GeoLife windows: reach against mean speed, with the synthetic models."""
+    p = os.path.join(RES, "revision", "trace", "window_speed_reach.csv")
+    if not os.path.exists(p):
+        return
+    d = pd.read_csv(p)
+    fig, ax = plt.subplots(figsize=(3.5, 2.35), constrained_layout=True)
+    x = np.maximum(d.mean_speed, 0.05)
+    ax.plot(x, d.reach, ls="none", marker="o", ms=2.2, color="#b9b9b4", alpha=0.45,
+            markeredgewidth=0, label="GeoLife window")
+    edges = np.array([0.05, 0.2, 0.5, 1, 2, 5, 10, 20, 30, 50])
+    mid, mu = [], []
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        m = (x >= lo) & (x < hi)
+        if m.sum() >= 15:
+            mid.append(np.sqrt(lo * hi)); mu.append(d.reach[m].mean())
+    ax.plot(mid, mu, color="#2b2b28", marker="*", ms=6, lw=1.2, label="GeoLife, binned mean")
+    raw = pd.read_csv(os.path.join(RES, "raw.csv"))
+    for mod, c, mk, lab in [("randwalk", "#2a78d6", "o", "Random walk"), ("manhattan", "#e87ba4", "v", "Manhattan")]:
+        m = raw[raw.model == mod].groupby("speed").mean(numeric_only=True)
+        ax.plot(m.mean_speed, m.mean_reach, color=c, marker=mk, ms=3.5, lw=1.1, label=lab)
+    ax.set_xscale("log")
+    ax.set_xlim(0.05, 50); ax.set_ylim(0.8, 4.2)
+    ax.set_xlabel("Measured mean speed (m/s)")
+    ax.set_ylabel("Reach (SBSs before deadline)")
+    ax.legend(loc="upper left", frameon=False, fontsize=6.5, handletextpad=0.3)
+    clean(ax)
+    save(fig, "fig_trace.pdf")
 
 
 if __name__ == "__main__":
@@ -313,3 +343,4 @@ if __name__ == "__main__":
     k = fig_predict(raw, P)
     print("gain per extra reachable SBS (%%, excluding RWP): %.2f" % k)
     fig_static()
+    fig_trace()
