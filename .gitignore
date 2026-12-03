@@ -11,5 +11,8 @@ __pycache__/
 
 # output folders of your own runs (bench_config(..., 'outdir', ...))
 benchmark/results/*/
+!benchmark/results/revision/
 paper/main.spl
-benchmark/results/trace/*.mat
+# GeoLife-derived trace pool: the MSR license forbids redistribution;
+# rebuild it with benchmark/prepare_trace.py from your own GeoLife download
+benchmark/results/trace/

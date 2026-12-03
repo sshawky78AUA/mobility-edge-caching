@@ -1,0 +1,13 @@
+name,value
+L,1000
+U,200
+Tsim,3600
+Td,60
+N,1000
+gamma,0.8
+C,50
+c,10
+Ds,20
+rD2D,50
+nSide,4
+Dd_list,2 5 10 20 30

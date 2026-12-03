@@ -1,0 +1,10 @@
+% Draft Table IV (studies that vary mobility). Sources: arXiv full texts (ozfatura 1804.01903,
+% semiari 1701.05125, guan 1407.1307, krishnan 1604.07088, jarray 1603.02927,
+% wang2017 1606.05282, wang2018 1806.04069); wang2024 from the abstract; alnagar2022: Sameh to fill.
+\cite{ozfatura2020mobility} & File in $T$ slots, one SBS per slot ($T=2$--5) & Coded delivery~\cite{maddahali2014fundamental}, clustering, block codes & Path randomness; user density 1.25--2.25 & Random paths need a higher backhaul rate than known paths & Gain over coded delivery flips with cache size ($M/N=1/8$ vs.\ $1/4$) \\
+\cite{semiari2018caching} & Video cached over mmW while crossing a cell & Handover without caching & Speed 1--16~m/s & Handover failures cut by up to 45\% at 60~km/h; energy saved 80, 52, 29\% at 8, 10, 12~m/s & Saving shrinks with speed; at 2~m/s cached video runs out \\
+\cite{guan2014mobicacher} & 20~s slots; hit if a reachable SBS holds the file & FemtoCacher, most popular & Night vs.\ day windows of a WiFi trace & Up to 27\% higher utility than FemtoCacher by day & Small gap at night or with caches of 160 of 200 files \\
+\cite{krishnan2017mobility} & Two file portions, SIR above 0~dB & Static user, $\delta\to\infty$ & Displacement $\delta$ & Coverage rises toward the $\delta\to\infty$ limit & None reported \\
+\cite{jarray2016mobility} & Whole file within an exponential link lifetime & File-size orderings and laws & Mean lifetime 0--100~s (audio), 0--1000~s (video) & Success rises with lifetime (less mobility), with diminishing returns & Larger files are hurt more (0.37 audio vs.\ 0.04 video at 100~s) \\
+\cite{wang2017mobility} & $K_f$ segments within 120~s; 1--2 segments per contact & Random, most popular & RWP 1--5~m/s; contact rate 0.1--10~s$^{-1}$ & Offloading rises with contact rate, then saturates & Best placement most diverse at medium contact rates \\
+\cite{wang2018exploiting} & 300~MB at 1--2~MB/s within 300~s & Optimal, duration-ignoring greedy, random, most popular & Speed scaling; contact duration & Offloading rises with speed & Proved for rates independent of speed; for very short contacts most popular is near best \\
