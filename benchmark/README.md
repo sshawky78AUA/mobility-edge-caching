@@ -124,10 +124,30 @@ Building blocks:
 
 ## Using a mobility trace
 
-Replace the call to `gen_mobility` in `run_one.m` with a loader that returns
-U-by-T matrices of x and y positions (in meters, inside the `L` x `L` area)
-sampled every second. Everything else, including the statistics that predict
-the gain, works unchanged.
+The paper's trace runs use the GeoLife Trajectories 1.3 dataset (Microsoft
+Research). Its license forbids redistributing the data or anything derived from
+it, so the trace pool is not in this repository. To rebuild it:
+
+1. Download GeoLife Trajectories 1.3 from Microsoft Research and unzip it.
+2. `python3 prepare_trace.py "<path>/Geolife Trajectories 1.3/Data" 1000`
+   writes `results/trace/geolife_segments.mat` (about 40 s): every one-hour
+   window of every trajectory, shifted to a random start and folded into the
+   1 km square by reflection. Add `--square` to keep only windows that stay
+   inside one real 1 km square of Beijing (few exist).
+3. In MATLAB/Octave:
+   `P = bench_config('outdir', fullfile('results','revision','trace'), 'models', {'trace'}, 'names', {'GeoLife trace'}, 'speeds', 1, 'seeds', 1:10); run_sweep(1,1,P); collect_results(P); d2d_predict(P);`
+
+Any other trace works the same way: `gen_mobility` with model `'trace'` draws
+U rows from `segX`/`segY` (positions in meters inside the `L` x `L` area, one
+sample per second, `Tsim + Td + 1` columns).
+
+## Revision runs
+
+`run_revision.m` runs all experiments added after the internal review
+(model mismatch and mixed populations with 10 seeds, static-share sweep,
+frozen baselines, stay-probability sweep, factorial reach test, high-speed
+RWP, one-factor sensitivity). It is resumable; outputs are in
+`results/revision/`. `revision_analysis.py` and `sens_summary.py` summarize them.
 
 ## Notes
 
