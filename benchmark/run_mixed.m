@@ -37,11 +37,12 @@ for fr = fracs
           f = find(cumsum(q)/sum(q) >= rand, 1, 'first'); Yd2d(u, f) = true; q(f) = 0;
         end
       end
-      [X, Y] = gen_mobility('mix_randwalk', v, P, s);
+      Pe = P; Pe.Tsim = P.Tsim + P.Tcw; Pe.Tcw_used = P.Tcw;   % cache warm-up
+      [X, Y] = gen_mobility('mix_randwalk', v, Pe, s);
       S = sbs_assoc(X, Y, P);
-      R = gen_requests(P, s);
-      a = eval_requests(X, Y, S, R, Xmpc, Xma_mix, Yd2d, P, {Xblend, Xprob});
-      b = eval_requests(X, Y, S, R, Xmpc, Xma_mov, Yd2d, P);
+      R = gen_requests(Pe, s);
+      a = eval_requests(X, Y, S, R, Xmpc, Xma_mix, Yd2d, Pe, {Xblend, Xprob});
+      b = eval_requests(X, Y, S, R, Xmpc, Xma_mov, Yd2d, Pe);
       % columns: share, v, seed, 7 policies (trained on the mix), MA trained on movers, D2D
       rows = [rows; fr, v, s, a.eff, b.eff(2), a.d2d(:).']; %#ok<AGROW>
       fprintf('mixed static=%.1f v=%g s=%d: MPC %.3f MA(mix) %.3f MA(movers) %.3f\n', ...

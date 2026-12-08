@@ -19,12 +19,17 @@ for u = 1:P.U
     f = find(cumsum(q)/sum(q) >= rand, 1, 'first'); Yd2d(u, f) = true; q(f) = 0;
   end
 end
-[X, Y] = gen_mobility(model, v, P, seed);
+% Mobility and requests cover the cache warm-up (P.Tcw) plus the measured
+% hour; warm-up requests only fill the reactive caches (eval_requests).
+Pe = P; Pe.Tsim = P.Tsim + P.Tcw; Pe.Tcw_used = P.Tcw;
+[X, Y, tidx] = gen_mobility(model, v, Pe, seed);
 S = sbs_assoc(X, Y, P);
-R = gen_requests(P, seed);
-out = eval_requests(X, Y, S, R, Xmpc, Xma, Yd2d, P, {Xblend, Xprob});
-st  = mobility_stats(X, Y, S, P, seed);
+R = gen_requests(Pe, seed);
+out = eval_requests(X, Y, S, R, Xmpc, Xma, Yd2d, Pe, {Xblend, Xprob});
+m = P.Tcw + 1 : size(X, 2);                     % statistics on the measured hour
+st  = mobility_stats(X(:, m), Y(:, m), S(:, m), P, seed);
 res = struct('model', model, 'v', v, 'seed', seed, 'snap', out.snap, ...
              'eff', out.eff, 'delay', out.delay, 'd2d', out.d2d, ...
-             'd2d_own', out.d2d_own, 'K', out.K, 'stats', st, 'W', W);
+             'd2d_own', out.d2d_own, 'K', out.K, 'stats', st, 'W', W, ...
+             'user_K', out.user_K, 'user_eff', out.user_eff, 'trace_idx', tidx);
 end

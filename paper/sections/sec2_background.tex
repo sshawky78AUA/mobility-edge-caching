@@ -5,12 +5,10 @@
 \section{Background on Edge Caching}
 \label{sec:background}
 
-This section fixes the terms used in the rest of the survey: where caches sit, how content is placed and delivered, how popularity is modeled, and which metrics measure the caching gain.
-
 \subsection{Where Caches Sit}
 \label{subsec:where}
 
-Caches can sit at four edge tiers, and each sees user mobility differently. Caching deeper in the core is outside our scope.
+Caches can sit at four edge tiers, and each sees user mobility differently.
 
 \emph{Small base stations and helpers.} FemtoCaching~\cite{shanmugam2013femtocaching} places storage at small-cell helpers with weak backhaul and decides which files each helper stores so that users in overlapping coverage areas are served locally. A user who moves between small cells sees the union of several caches over time, which is the starting point of most mobility-aware placement schemes~\cite{poularakis2013exploiting,poularakis2017code,ozfatura2020mobility}.
 
@@ -23,7 +21,7 @@ Caches can sit at four edge tiers, and each sees user mobility differently. Cach
 \subsection{Placement and Delivery}
 \label{subsec:placement}
 
-A caching scheme has two phases. In the \emph{placement} phase, usually run off-peak, caches are filled. In the \emph{delivery} phase, requests arrive and are served from a cache or, on a miss, over the backhaul. Placement is \emph{proactive} when it uses predicted demand before requests arrive~\cite{bastug2014living,tadrous2016optimal} and \emph{reactive} when the cache is updated after each request, as with least recently used (LRU) replacement. Coded caching~\cite{maddahali2014fundamental} stores coded segments so that one multicast transmission serves several users at once; coded segments also let a moving user collect a file from several caches~\cite{poularakis2013exploiting,ozfatura2020mobility}. Placement, planned over minutes to hours, sees mobility through statistics such as which cells a user tends to visit; delivery, over seconds, sees it through whether the user stays connected long enough to receive the file.
+A caching scheme has two phases. In the \emph{placement} phase, usually run off-peak, caches are filled. In the \emph{delivery} phase, requests arrive and are served from a cache or, on a miss, over the backhaul. Placement is \emph{proactive} when it uses predicted demand before requests arrive~\cite{bastug2014living,tadrous2016optimal} and \emph{reactive} when the cache is updated after each request, as with least recently used (LRU) replacement. Coded caching~\cite{maddahali2014fundamental} stores coded segments so that one multicast transmission serves several users at once. Placement, planned over minutes to hours, sees mobility through statistics such as which cells a user tends to visit; delivery, over seconds, sees it through whether the user stays connected long enough to receive the file.
 
 \subsection{Content Popularity}
 \label{subsec:popularity}
@@ -45,9 +43,9 @@ For a mobile user, the hit ratio needs care. Let a request for file $f$ arrive a
 f\in\mathcal{X}_{b(s)} \quad\text{and}\quad b(r)=b(s)\ \ \forall\,r\in[s,s+D].
 \label{eq:effhit}
 \end{equation}
-We call the fraction of requests that satisfy~\eqref{eq:effhit} the \emph{effective hit ratio}. The two ratios coincide for a static user. For a moving user they can differ in either direction: a handover can cut a delivery short, and a visit to a second cache can complete a request that the first cache missed. The same distinction applies to D2D, where $b(s)$ is replaced by a peer in range. Section~\ref{sec:benchmark} reports both ratios, because a paper that reports only the snapshot ratio cannot show how mobility affects delivery.
+We call the fraction of requests that satisfy~\eqref{eq:effhit} the \emph{effective hit ratio}. The two ratios coincide for a static user. For a moving user they can differ in either direction: a handover can cut a delivery short, and a visit to a second cache can complete a request that the first cache missed. The same distinction applies to D2D, where $b(s)$ is replaced by a peer in range. Section~\ref{sec:benchmark} reports both.
 
 \subsection{How Predictable Is Human Mobility?}
 \label{subsec:predictability}
 
-Proactive caching assumes that where a user will be is predictable. Measurements of mobile phone users support this. Gonz\'alez \emph{et al.}~\cite{gonzalez2008understanding} followed 100{,}000 anonymized users for six months and found a high degree of temporal and spatial regularity, with each user returning often to a few locations. Song \emph{et al.}~\cite{song2010limits} measured the entropy of individual trajectories and found a 93\% potential predictability across the user base, largely independent of how far users travel. These results bound what a predictor can achieve; they do not say that any given caching scheme reaches the bound.
+Proactive caching assumes that where a user will be is predictable. Measurements of mobile phone users support this. Gonz\'alez \emph{et al.}~\cite{gonzalez2008understanding} followed 100{,}000 anonymized users for six months and found a high degree of temporal and spatial regularity, with each user returning often to a few locations. Song \emph{et al.}~\cite{song2010limits} measured the entropy of individual trajectories and found a 93\% potential predictability across the user base, largely independent of how far users travel.

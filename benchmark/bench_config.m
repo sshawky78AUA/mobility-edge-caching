@@ -15,10 +15,14 @@ P.U        = 200;           % number of users
 P.Tsim     = 3600;          % simulated period in which requests arrive
 P.Td       = 60;            % delivery deadline (window after a request)
 P.Twarm    = 2000;          % warm-up discarded for every model
+P.Tcw      = 3600;          % cache warm-up: requests in this period fill the LRU/LFU
+                            % caches but are not counted (LFU keeps lifetime counts)
+P.union_k  = 0;             % control: static users served by their k nearest SBSs (0 = off)
 
 % Small cells: 5 x 5 grid of SBSs, nearest-SBS association
 P.nSide    = 5;
 P.nSBS     = P.nSide^2;
+P.layout   = 'grid';        % 'grid' (5 x 5 SBS cells) or 'road' (RSUs on a ring road, model 'road')
 
 % Content and caches
 P.N        = 1000;          % library size
@@ -93,5 +97,5 @@ for k = 1:2:numel(args)
   P.(args{k}) = args{k+1};
 end
 P.nSBS = P.nSide^2;
-if ~exist(P.outdir, 'dir'), mkdir(P.outdir); end
+if ~exist(P.outdir, 'dir'), [~, ~] = mkdir(P.outdir); end
 end

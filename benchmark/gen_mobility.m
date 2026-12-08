@@ -1,4 +1,5 @@
-function [X, Y] = gen_mobility(model, v, P, seed)
+function [X, Y, idx] = gen_mobility(model, v, P, seed)
+idx = [];
 % GEN_MOBILITY  User trajectories sampled every second.
 %   [X,Y] = GEN_MOBILITY(model, v, P, seed) returns U-by-T position matrices,
 %   T = P.Tsim + P.Td + 1. Every model is run for P.Twarm seconds first and
@@ -23,7 +24,35 @@ if strcmp(model, 'trace')
   set_seed(seed);
   T = P.Tsim + P.Td + 1;
   idx = randperm(size(D.segX, 1), P.U);
-  X = D.segX(idx, 1:T); Y = D.segY(idx, 1:T);
+  Tseg = size(D.segX, 2);
+  if T <= Tseg
+    X = D.segX(idx, 1:T); Y = D.segY(idx, 1:T);
+  else
+    % Longer than one window (cache warm-up): the first T - Tseg seconds come
+    % from other windows, as the traffic of the previous hour. Only warm-up
+    % requests see them, so the switch never touches a measured delivery.
+    extra = T - Tseg;
+    idx2 = randperm(size(D.segX, 1), P.U);
+    X = [D.segX(idx2, 1:extra), D.segX(idx, :)];
+    Y = [D.segY(idx2, 1:extra), D.segY(idx, :)];
+  end
+  return;
+end
+if strcmp(model, 'road')
+  % Vehicles on a ring road with one RSU every P.L/P.nSide meters (P.nSBS RSUs,
+  % so the road is P.nSBS*P.L/P.nSide long). Each vehicle keeps its direction;
+  % its speed is redrawn every 10 s from v*U(0.7, 1.3). v = 0 gives parked users.
+  % The ring is embedded as a circle so that straight-line distances (D2D range)
+  % match distances along the road; sbs_assoc maps the angle to an RSU segment.
+  set_seed(seed);
+  T  = P.Tsim + P.Td + 1;
+  Lr = P.nSBS * P.L / P.nSide; Rr = Lr / (2*pi);
+  s0 = rand(P.U, 1) * Lr; dirn = sign(rand(P.U, 1) - 0.5);
+  nblk = ceil(T / 10);
+  spd = v * (0.7 + 0.6 * rand(P.U, nblk));
+  spd = repelem(spd, 1, 10); spd = spd(:, 1:T);
+  pos = mod(s0 + dirn .* [zeros(P.U, 1), cumsum(spd(:, 1:T-1), 2)], Lr);
+  X = Rr * cos(2*pi*pos/Lr); Y = Rr * sin(2*pi*pos/Lr);
   return;
 end
 if strncmp(model, 'frozen_', 7)

@@ -106,14 +106,14 @@ def legend(fig, handles):
 
 
 def fig_sbs(raw):
-    fig, axs = plt.subplots(1, 3, figsize=(7.16, 2.4), constrained_layout=True)
+    fig, axs = plt.subplots(1, 3, figsize=(7.16, 2.25), constrained_layout=True)
     axs = axs.ravel()
     mpc = raw.eff_mpc.mean()
     g = raw.groupby(["model", "speed"]).eff_mpc.mean()
     mpc_flat = g.max() - g.min() < 0.01   # MPC reference line only when MPC does not vary
     panels = [("eff_ma", "(a) Mobility-aware, effective hit ratio", (0.405, 0.55)),
               ("snap_ma", "(b) Mobility-aware, snapshot hit ratio", (0.305, 0.435)),
-              ("eff_lru", "(c) LRU, effective hit ratio", (0.22, 0.44))]
+              ("eff_lru", "(c) LRU, effective hit ratio", (0.24, 0.47))]
     for ax, (key, title, yl) in zip(axs[:3], panels):
         handles = draw_models(ax, raw, key)
         if key != "eff_lru" and mpc_flat:
@@ -129,12 +129,19 @@ def fig_sbs(raw):
 
 
 def fig_d2d(raw):
-    fig, axs = plt.subplots(1, 3, figsize=(7.16, 2.4), constrained_layout=True)
+    fig, axs = plt.subplots(1, 3, figsize=(7.16, 2.25), constrained_layout=True)
     axs = axs.ravel()
     dds = sorted(int(c.split("Dd")[1]) for c in raw.columns if c.startswith("d2d_Dd"))
     show = [dds[0], dds[(len(dds) - 1) // 2], dds[-1]]            # shortest, middle, longest
     for ax, dd, lab, yl in zip(axs[:3], show, "abc",
                                [(0.14, 0.50), (0.11, 0.28), (0.07, 0.19)]):
+        fz = os.path.join(RES, "revision", "frozen", "raw.csv")
+        if os.path.exists(fz):              # frozen baselines: each model's positions, held still
+            fr = pd.read_csv(fz).groupby("model")["d2d_Dd%d" % dd].mean()
+            ax.axhspan(fr.min(), fr.max(), color="#8a8a85", alpha=0.18, lw=0)
+            if lab == "a":
+                ax.text(0.97, (fr.max() - yl[0]) / (yl[1] - yl[0]) + 0.015, "frozen users",
+                        transform=ax.transAxes, ha="right", va="bottom", fontsize=6.3, color="#6b6b66")
         handles = draw_models(ax, raw, "d2d_Dd%d" % dd)
         ax.set_title("(%s) Transfer time $D_d$ = %d s" % (lab, dd), loc="left")
         ax.set_ylabel("D2D offloading ratio"); ax.set_ylim(*yl)
@@ -176,7 +183,7 @@ def config_points():
 def fig_predict(raw, P):
     """What predicts the outcome: SBS gain against reach and against the
     ideal-diversity reference, and peer-served D2D offloading against Eq. (5)."""
-    fig, axs = plt.subplots(1, 3, figsize=(7.16, 2.5), constrained_layout=True)
+    fig, axs = plt.subplots(1, 3, figsize=(7.16, 2.35), constrained_layout=True)
     m = raw.groupby(["model", "speed"]).mean(numeric_only=True).reset_index()
     m["gain"] = 100 * (m.eff_ma / m.eff_mpc - 1)
     # (a) gain against the measured reach, with the ideal-diversity reference
@@ -187,7 +194,7 @@ def fig_predict(raw, P):
                 color=c, markeredgecolor="white", markeredgewidth=0.6)
     mv = m[(m.model != "static") & (m.model != "rwp")]
     k = (mv.gain * (mv.mean_reach - 1)).sum() / ((mv.mean_reach - 1) ** 2).sum()
-    xs = np.linspace(1, 3.4, 50)
+    xs = np.linspace(1, 3.9, 50)
     ax.plot(xs, k * (xs - 1), color="#2b2b28", lw=0.8, ls=":")
     ax.plot(xs, ideal_gain(xs), color="#2b2b28", lw=0.8, ls="--")
     tf = os.path.join(RES, "revision", "trace", "raw.csv")
@@ -197,10 +204,9 @@ def fig_predict(raw, P):
                 color="#2b2b28", markeredgecolor="white", markeredgewidth=0.5)
         ax.annotate("GeoLife", (tr.mean_reach, 100 * (tr.eff_ma / tr.eff_mpc - 1)),
                     xytext=(6, -3), textcoords="offset points", fontsize=6.5, color="#2b2b28")
-    ax.text(0.97, 0.97, "Dashed: ideal diversity\nDotted: %.1f%% per extra SBS" % k,
-            fontsize=6.3, color="#2b2b28", transform=ax.transAxes, va="top", ha="right")
+    # dotted: fitted line; dashed: ideal-diversity reference (explained in the caption)
     if not AUTO:
-        ax.set_xlim(0.95, 3.4); ax.set_ylim(-1, 32)
+        ax.set_xlim(0.95, 3.9); ax.set_ylim(-1, 32)
     ax.set_xlabel("Reach (SBSs usable before deadline)")
     ax.set_ylabel("Gain over MPC (%)")
     ax.set_title("(a) MA gain against reach", loc="left")
@@ -277,7 +283,7 @@ def fig_static(path=None):
             (10, "MA, trained on movers", "#eb6834", "v", "-"), (8, "Blend", "#1baf7a", "D", "-"),
             (9, "Prob", "#8a5cc2", "^", "-")]
     speeds = sorted(set(r[:, 1]))
-    fig, axs = plt.subplots(1, len(speeds), figsize=(3.5, 2.45), constrained_layout=True, sharey=True)
+    fig, axs = plt.subplots(1, len(speeds), figsize=(3.5, 2.3), constrained_layout=True, sharey=True)
     axs = np.atleast_1d(axs)
     for ax, v in zip(axs, speeds):
         for c, name, col, mk, ls in cols:
@@ -287,7 +293,8 @@ def fig_static(path=None):
                 fr.append(100 * share); mu.append(d.mean())
                 hw.append(1.96 * d.std(ddof=1) / np.sqrt(len(d)) if len(d) > 1 else 0)
             ax.errorbar(fr, mu, yerr=hw, color=col, marker=mk, ms=3.0, lw=1.0, ls=ls,
-                        capsize=1.5, label=name, markeredgecolor="white", markeredgewidth=0.5)
+                        capsize=1.5, label=name, markeredgecolor="white", markeredgewidth=0.5,
+                        zorder=6 if c == 4 else 3)
         ax.set_xlabel("Static users (%)")
         ax.set_title("(%s) $v=%g$ m/s" % ("abc"[list(speeds).index(v)], v), loc="left")
         clean(ax)
@@ -304,7 +311,7 @@ def fig_trace():
     if not os.path.exists(p):
         return
     d = pd.read_csv(p)
-    fig, ax = plt.subplots(figsize=(3.5, 2.35), constrained_layout=True)
+    fig, ax = plt.subplots(figsize=(3.5, 2.2), constrained_layout=True)
     x = np.maximum(d.mean_speed, 0.05)
     ax.plot(x, d.reach, ls="none", marker="o", ms=2.2, color="#b9b9b4", alpha=0.45,
             markeredgewidth=0, label="GeoLife window")
@@ -328,6 +335,54 @@ def fig_trace():
     save(fig, "fig_trace.pdf")
 
 
+def fig_road():
+    """Vehicles on a road with RSUs every 200 or 500 m: (a) gain of the
+    mobility-aware placement over MPC against speed; (b) the same gains against
+    reach, with the grid models of the main sweep."""
+    runs = []
+    for sp, c, mk in [(200, "#2a78d6", "o"), (500, "#eb6834", "s")]:
+        f = os.path.join(RES, "revision", "road%d" % sp, "raw.csv")
+        if os.path.exists(f):
+            r = pd.read_csv(f)
+            m = r.groupby("speed").mean(numeric_only=True).reset_index()
+            g = r.assign(g=100 * (r.eff_ma / r.eff_mpc - 1)).groupby("speed").g
+            m["gain"] = g.mean().values
+            m["hw"] = (1.96 * g.std() / np.sqrt(g.count())).values
+            runs.append((sp, c, mk, m))
+    if not runs:
+        return
+    fig, axs = plt.subplots(1, 2, figsize=(3.5, 2.35), constrained_layout=True)
+    ax = axs[0]
+    for sp, c, mk, m in runs:
+        ax.errorbar(m.speed, m.gain, yerr=m.hw, color=c, marker=mk, ms=3, lw=1.1,
+                    capsize=1.5, label="RSU every %d m" % sp)
+    ax.axhline(0, color="#8a8a85", lw=0.6)
+    ax.set_xlabel("Vehicle speed (m/s)")
+    ax.set_ylabel("Gain over MPC (%)")
+    ax.set_title("(a) Gain against speed", loc="left")
+    clean(ax)
+    ax = axs[1]
+    raw = pd.read_csv(os.path.join(RES, "raw.csv"))
+    mm = raw[raw.model != "static"].groupby(["model", "speed"]).mean(numeric_only=True).reset_index()
+    ax.plot(mm.mean_reach, 100 * (mm.eff_ma / mm.eff_mpc - 1), ls="none", marker="o", ms=2.5,
+            color="#b9b9b4", label="Grid models")
+    for sp, c, mk, m in runs:
+        k = m[m.speed > 0]
+        ax.plot(k.mean_reach, k.gain, ls="none", marker=mk, ms=3.5, color=c,
+                markeredgecolor="white", markeredgewidth=0.4)
+    xs = np.linspace(1, max(3.5, max(m.mean_reach.max() for *_, m in runs)), 20)
+    mv = mm[(mm.model != "rwp")]
+    kk = ((100 * (mv.eff_ma / mv.eff_mpc - 1)) * (mv.mean_reach - 1)).sum() / ((mv.mean_reach - 1) ** 2).sum()
+    ax.plot(xs, kk * (xs - 1), color="#2b2b28", lw=0.8, ls=":")
+    ax.set_xlabel("Reach")
+    ax.set_title("(b) Gain against reach", loc="left")
+    clean(ax)
+    h1, l1 = axs[0].get_legend_handles_labels(); h2, l2 = axs[1].get_legend_handles_labels()
+    fig.legend(h1 + h2, l1 + l2, loc="outside lower center", ncol=3, frameon=False, fontsize=6.3,
+               handletextpad=0.3, columnspacing=0.8)
+    save(fig, "fig_road.pdf")
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and os.path.abspath(sys.argv[1]) != os.path.abspath(RES):
         RES = sys.argv[1]
@@ -344,3 +399,4 @@ if __name__ == "__main__":
     print("gain per extra reachable SBS (%%, excluding RWP): %.2f" % k)
     fig_static()
     fig_trace()
+    fig_road()

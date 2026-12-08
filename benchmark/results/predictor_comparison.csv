@@ -1,6 +1,6 @@
 predictor,R2,lomo_rmse_points
-Reach,0.967,1.56
-Measured mean speed,0.844,3.45
-P(stay >= Ds),0.859,3.33
-Handover rate,0.784,4.13
-Sojourn time (log),0.728,4.45
+Reach,0.967,1.54
+Measured mean speed,0.844,3.43
+P(stay >= Ds),0.862,3.27
+Handover rate,0.784,4.1
+Sojourn time (log),0.727,4.41

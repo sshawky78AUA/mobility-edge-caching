@@ -19,7 +19,10 @@ import numpy as np
 from scipy.io import savemat
 
 TSIM, TD = 3600, 60
-T = TSIM + TD + 1
+# window length: measured hour + deadline + 1 (TCW adds seconds in front;
+# default 0, because gen_mobility warms the caches with other windows)
+TCW = int(os.environ.get("TCW", 0))
+T = TSIM + TCW + TD + 1
 MAX_GAP = 60          # seconds; longer gaps split a trajectory
 MAX_SPEED = 50.0      # m/s; faster jumps are GPS errors and split a trajectory
 R_EARTH = 6371000.0
@@ -97,7 +100,8 @@ def main_fold(root, L=1000.0, out=None, seed=1):
     out = out or os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "trace",
                               "geolife_segments.mat")
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    savemat(out, {"segX": segX, "segY": segY, "L": L}, do_compression=True)
+    segU = np.array([int(os.path.normpath(x).split(os.sep)[-3]) for x in src])
+    savemat(out, {"segX": segX, "segY": segY, "segU": segU, "L": L}, do_compression=True)
     with open(out.replace(".mat", "_info.txt"), "w") as fh:
         fh.write(repr(info) + "\n")
     return info
@@ -153,7 +157,8 @@ def main(root, L=1000.0, out=None, centre=None):
     out = out or os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "trace",
                               "geolife_segments.mat")
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    savemat(out, {"segX": segX, "segY": segY, "L": L}, do_compression=True)
+    segU = np.array([int(os.path.normpath(x).split(os.sep)[-3]) for x in src])
+    savemat(out, {"segX": segX, "segY": segY, "segU": segU, "L": L}, do_compression=True)
     with open(out.replace(".mat", "_info.txt"), "w") as fh:
         fh.write(repr(info) + "\n")
     return info

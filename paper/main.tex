@@ -15,24 +15,24 @@
 
 \begin{frontmatter}
 
-\title{Does User Mobility Help or Hurt Edge Caching?\\ A Survey and a Unified Benchmark}
+\title{Does User Mobility Help or Hurt Edge Caching?\\ A Benchmark Study with a Structured Literature Review}
 
 \author[aua]{Sameh Hosny\corref{cor1}}
 \ead{sameh.hosny@aua.am}
 \author[gu]{John Tadrous}
 \ead{tadrous@gonzaga.edu}
 \cortext[cor1]{Corresponding author.}
-\affiliation[aua]{organization={Electrical and Computer Engineering Department, American University of Armenia},
+\affiliation[aua]{organization={Akian College of Science and Engineering, American University of Armenia},
             city={Yerevan}, country={Armenia}}
 \affiliation[gu]{organization={Department of Electrical and Computer Engineering, Gonzaga University},
             city={Spokane}, state={WA}, postcode={99258}, country={USA}}
 
 \begin{abstract}
-Edge caching stores popular content at small base stations, user devices, roadside units and unmanned aerial vehicles, close to the users who request it. Users move, and the literature models their movement in many ways, from random waypoint to recorded traces. Some studies find that mobility raises the caching gain, others that it lowers it. This survey reviews how user mobility is represented in small-cell and device-to-device (D2D) caching and how it changes the gain. We group mobility models into five families, classify 24 caching studies by how they use mobility, and organize the conflicting findings around four mechanisms: new contacts and caches, interrupted delivery, duplication versus diversity, and unpredictable movement. We then present an open benchmark that fixes the network, content and caching policies and changes only the mobility model. At a nominal 20~m/s, the gain of a mobility-aware placement over most-popular caching ranges from 1.8\% to 29.4\% across six moving models, and changing only the D2D transfer time turns the effect of mobility from positive to non-monotone to negative. The number of cells a user can reach before the deadline predicts the small-cell gain better than speed or handover rate ($R^2=0.97$), and a closed-form prediction from the contact-length distribution reproduces the D2D offloading ratio of 210 configurations with a mean error of 0.005. Snapshot and delivery-aware hit ratios rank the placements in opposite orders, and whether reactive caching gains from mobility depends on the delivery rule assumed. We close with a reporting checklist and open problems.
+Edge caching stores popular content at small base stations (SBSs), user devices, roadside units (RSUs) and unmanned aerial vehicles, but users move, and studies disagree on whether movement helps or hurts. This paper reviews how user mobility is modeled in small-cell, device-to-device (D2D) and vehicular caching, classifies 24 caching studies, and organizes their conflicting findings around four mechanisms: new contacts and caches, interrupted delivery, duplication versus diversity, and unpredictable movement. An open benchmark then fixes the network, content and policies and changes only the mobility model. At a nominal 20~m/s, the gain of a mobility-aware placement over most-popular caching ranges from 1.6\% to 29.2\% across six moving models, and on a road the same speed helps or hurts depending on the RSU spacing. The number of cells a user can reach before the deadline predicts the small-cell gain better than speed or handover rate ($R^2=0.97$ when users can reach more than one cell), and a closed-form expression in the contact-length distribution predicts D2D offloading with a mean error of 0.005. Snapshot hit ratios and serving-cell-only delivery can each reverse the sign of the effect. We close with a reporting checklist.
 \end{abstract}
 
 \begin{keyword}
-Edge caching \sep user mobility \sep mobility models \sep D2D caching \sep proactive caching \sep benchmark
+Edge caching \sep user mobility \sep mobility models \sep device-to-device caching \sep vehicular networks
 \end{keyword}
 
 \end{frontmatter}

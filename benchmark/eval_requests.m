@@ -29,13 +29,40 @@ snap = zeros(K, nP); eff = zeros(K, nP); dly = nan(K, nP);
 d2d = zeros(K, nD); own = zeros(K, 1);
 lruF = zeros(P.nSBS, P.C); lruT = zeros(P.nSBS, P.C);
 lfuF = zeros(P.nSBS, P.C); lfuN = zeros(P.nSBS, P.N);
+Tcw = 0; if isfield(P, 'Tcw_used'), Tcw = P.Tcw_used; end
+uk = 0; if isfield(P, 'union_k'), uk = P.union_k; end
+if uk > 0                                      % k nearest SBSs of every SBS cell
+  w = P.L / P.nSide; [ci, cj] = meshgrid(1:P.nSide); cx = (ci(:)-0.5)*w; cy = (cj(:)-0.5)*w;
+  near = zeros(P.nSBS, uk);
+  for b = 1:P.nSBS
+    [~, o] = sort((cx - cx(b)).^2 + (cy - cy(b)).^2 + 1e-9*(1:P.nSBS)'); near(b,:) = o(1:uk)';
+  end
+end
+measured = R(:,2) >= Tcw;
 for k = 1:K
   u = R(k,1); t = R(k,2); f = R(k,3);
   win = t+1 : t+1+P.Td;
   s = S(u, win);
   [vals, lens] = run_lengths(s);
   long = lens(:).' >= P.Ds;
+  if uk > 0 && numel(vals) == 1                % static user: any of its k nearest SBSs
+    vals = near(vals, :); long = true(1, uk); lens = repmat(lens, 1, uk);
+  end
+  if ~measured(k)                              % cache warm-up: update LRU/LFU only
+    b = s(1);
+    j = find(lruF(b,:) == f, 1);
+    if isempty(j), [~, j] = min(lruT(b,:)); lruF(b,j) = f; end
+    lruT(b,j) = k;
+    lfuN(b, f) = lfuN(b, f) + 1;
+    if ~any(lfuF(b,:) == f)
+      cnt = zeros(1, P.C) - 1; full = lfuF(b,:) > 0;
+      cnt(full) = lfuN(b, lfuF(b, full)); [m, j] = min(cnt);
+      if lfuN(b, f) > m, lfuF(b, j) = f; end
+    end
+    continue
+  end
   start = [0, cumsum(lens(1:end-1))];          % seconds from the request to each stay
+  if uk > 0 && numel(unique(s)) == 1, start = zeros(1, numel(vals)); end
   vals = vals(:).';
   % static placements
   for i = 1:nS
@@ -82,6 +109,8 @@ for k = 1:K
     end
   end
 end
+snap = snap(measured, :); eff = eff(measured, :); dly = dly(measured, :);
+d2d = d2d(measured, :); own = own(measured); K = sum(measured);
 out.snap  = mean(snap, 1);
 out.eff   = mean(eff, 1);
 out.delay = zeros(1, nP);
@@ -92,4 +121,9 @@ end
 out.d2d   = mean(d2d, 1);    % one entry per Dd
 out.d2d_own = mean(own);     % share of requests served from the user's own cache
 out.K     = K;
+% per-user totals over measured requests (for user-level bootstrap intervals)
+um = R(measured, 1);
+out.user_K   = accumarray(um, 1, [P.U 1]).';
+out.user_eff = zeros(P.U, nP);
+for i = 1:nP, out.user_eff(:, i) = accumarray(um, eff(:, i), [P.U 1]); end
 end
