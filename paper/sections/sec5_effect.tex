@@ -33,7 +33,7 @@ A moving user meets more peers and passes more cells within a deadline than a st
 \subsection{Interrupted Delivery}
 \label{subsec:mech-interrupt}
 
-When a contact or a sojourn ends before the file arrives, the transfer is lost. With random link lifetimes, higher mobility lowers the service success probability, and small files fare better than large ones~\cite{jarray2016mobility}. At the cell level, fast users crossing millimeter wave small cells suffer handover failures, which caching can partly avoid~\cite{semiari2018caching}. Vehicular papers name the short dwell time under an RSU as the main obstacle~\cite{yu2021mobility}, and RICH stores content where cars move slowly, such as congested intersections, because that is where they have time to download~\cite{mahmood2019rich}. Which of the first two mechanisms wins is set by the ratio of transfer time to contact or sojourn time; Section~\ref{subsec:res-d2d} measures the crossover.
+When a contact or a sojourn ends before the file arrives and the transfer cannot resume elsewhere, it is lost; whether it can resume is a modeling choice, and Section~\ref{subsec:res-sbs} shows that this choice decides whether large files lose from mobility. With random link lifetimes, higher mobility lowers the service success probability, and small files fare better than large ones~\cite{jarray2016mobility}. At the cell level, fast users crossing millimeter wave small cells suffer handover failures, which caching can partly avoid~\cite{semiari2018caching}. Vehicular papers name the short dwell time under an RSU as the main obstacle~\cite{yu2021mobility}, and RICH stores content where cars move slowly, such as congested intersections, because that is where they have time to download~\cite{mahmood2019rich}. Which of the first two mechanisms wins is set by the ratio of transfer time to contact or sojourn time; Section~\ref{subsec:res-d2d} measures the crossover.
 
 \subsection{Duplication Versus Diversity}
 \label{subsec:mech-diversity}
@@ -48,6 +48,31 @@ Under a DTMC, the backhaul load rises as mobility becomes less predictable~\cite
 \subsection{How Strong Is the Evidence?}
 \label{subsec:evidence}
 
-Of the 24 coded studies, 9 vary a mobility parameter in their evaluation, 10 do not, 3 could be coded only from the abstract, and 2 do not apply (Table~\ref{tab:corpus}). Two of the studies that do not vary mobility still describe it as harmful from the model alone~\cite{yu2021mobility,choi2023deep}. The well-supported results come from a few D2D and small-cell analyses. In vehicular and UAV caching, where speeds are highest, only two studies vary mobility~\cite{alnagar2022mobility,wang2024markov}, and only one of them reports how the gain responds. Section~\ref{subsec:road} adds a road layout to the benchmark for this reason. The studies that do vary mobility also differ in model, metric, delivery requirement and policy, each of which can change the sign of the effect. Section~\ref{sec:benchmark} fixes all but the model.
+\begin{table*}[!t]
+\centering
+\caption{The ten coded studies that vary mobility in their evaluation: delivery requirement, baseline, range tested, reported effect and the condition under which the effect changes sign or ranking. \cite{wang2024markov} is coded from the abstract}
+\label{tab:swept}
+\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{2pt}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\hline
+Ref. & Delivery requirement & Baseline & Range tested & Reported effect & When the sign or ranking changes \\
+\hline
+\cite{ozfatura2020mobility} & File in $T$ slots, one SBS per slot ($T=2$--5) & Coded delivery~\cite{maddahali2014fundamental}, clustering, block codes & Path randomness; user density 1.25--2.25 & Random paths need a higher backhaul rate than known paths & Gain over coded delivery flips with cache size ($M/N=1/8$ vs.\ $1/4$) \\
+\cite{semiari2018caching} & Video cached over mmW while crossing a cell & Handover without caching & Speed 1--16~m/s & Handover failures cut by up to 45\% at 60~km/h; energy saved 80, 52, 29\% at 8, 10, 12~m/s & Saving shrinks with speed; at 2~m/s cached video runs out \\
+\cite{guan2014mobicacher} & 20~s slots; hit if a reachable SBS holds the file & FemtoCacher, most popular & Night vs.\ day windows of a WiFi trace & Up to 27\% higher utility than FemtoCacher by day & Small gap at night or with caches of 160 of 200 files \\
+\cite{krishnan2017mobility} & Two file portions, SIR above 0~dB & Static user, $\delta\to\infty$ & Displacement $\delta$ & Coverage rises toward the $\delta\to\infty$ limit & None reported \\
+\cite{jarray2016mobility} & Whole file within an exponential link lifetime & File-size orderings and laws & Mean lifetime 0--100~s (audio), 0--1000~s (video) & Success rises with lifetime (less mobility), with diminishing returns & Larger files are hurt more (0.37 audio vs.\ 0.04 video at 100~s) \\
+\cite{wang2017mobility} & $K_f$ segments within 120~s; 1--2 segments per contact & Random, most popular & RWP 1--5~m/s; contact rate 0.1--10~s$^{-1}$ & Offloading rises with contact rate, then saturates & Best placement most diverse at medium contact rates \\
+\cite{wang2018exploiting} & 300~MB at 1--2~MB/s within 300~s & Optimal, duration-ignoring greedy, random, most popular & Speed scaling; contact duration & Offloading rises with speed & Proved for rates independent of speed; for very short contacts most popular is near best \\
+\cite{alnagar2022mobility} & File fetched from RSUs along the route at a speed-dependent rate & Reactive, no caching & 30 and 60~km/h (city); freeway speeds & Latency 44\% higher at 60 than at 30~km/h (5~GB caches) & Where to place more cache, city or freeway, reverses when speed lowers the rate \\
+\cite{wang2024markov} & Download from RSUs before a deadline & -- & RSUs visited before the deadline & n.r.\ (abstract) & n.r. \\
+\cite{tantayakul2025edge} & First packet after a handover (service disruption) & Cache-miss CDN, caching policy & Session-to-mobility ratio 0--2 & Ranking unchanged over the range & CDN beats the caching policy above a 70\% hit ratio \\
+\hline
+\end{tabularx}
+\end{table*}
+
+Of the 26 coded studies, 10 vary a mobility parameter in their evaluation, 10 do not, 4 could be coded only from the abstract, and 2 do not apply (Table~\ref{tab:corpus}); Table~\ref{tab:swept} lists what the ten vary and how far. Two of the studies that do not vary mobility still describe it as harmful from the model alone~\cite{yu2021mobility,choi2023deep}. The well-supported results come from a few D2D and small-cell analyses. In vehicular and UAV caching, where speeds are highest, only three studies vary mobility~\cite{alnagar2022mobility,wang2024markov,tantayakul2025edge}: one reports that latency rises with speed, one that the ranking of its strategies does not change, and one does not report how the gain responds. Section~\ref{subsec:road} adds a road layout to the benchmark for this reason. The studies that do vary mobility also differ in model, metric, delivery requirement and policy, each of which can change the sign of the effect. Section~\ref{sec:benchmark} fixes all but the model.
 
 \emph{What the benchmark tests.} Section~\ref{sec:benchmark} tests three of the four mechanisms directly. New contacts and caches appear as the reach (Fig.~\ref{fig:predict}a) and as the D2D offloading of short transfers (Fig.~\ref{fig:d2d}a). Interrupted delivery appears as the loss of a reactive cache that may deliver only from the serving cell (Section~\ref{subsec:res-sbs}) and of long D2D transfers (Fig.~\ref{fig:d2d}c). Duplication versus diversity appears as the gap between MPC, the mobility-aware placement and the ideal-diversity reference (Fig.~\ref{fig:predict}b), and as the gain of reactive caches that may deliver from any cell. For unpredictable movement the benchmark measures only the cost of training on the wrong model or the wrong population (Sections~\ref{subsec:mismatch} and~\ref{subsec:mixed}), not the effect of prediction error under the right model, so for this mechanism the grouping organizes the literature without testing it.

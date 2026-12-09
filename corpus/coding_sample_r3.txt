@@ -1,0 +1,9 @@
+seed 20261210 (Python random.sample over Table 3 in row order)
+guan2014mobicacher
+krishnan2017mobility
+wang2017mobility
+hosny2019performance
+alnagar2022mobility
+mahmood2019rich
+xu2025adaptive
+chen2017sky

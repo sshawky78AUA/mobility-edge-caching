@@ -18,3 +18,4 @@ paper/main.spl
 # GeoLife-derived trace pool: the MSR license forbids redistribution;
 # rebuild it with benchmark/prepare_trace.py from your own GeoLife download
 benchmark/results/trace/
+octave-workspace

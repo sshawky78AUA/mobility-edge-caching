@@ -192,6 +192,10 @@ def fig_predict(raw, P):
         d = m[m.model == mod]
         ax.plot(d.mean_reach, d.gain, ls="none", marker=mk if mk else "o", ms=4.5,
                 color=c, markeredgecolor="white", markeredgewidth=0.6)
+    # the probabilistic placement uses only the mean reach, not W: hollow gray markers
+    mp = m[m.model != "static"]
+    ax.plot(mp.mean_reach, 100 * (mp.eff_prob / mp.eff_mpc - 1), ls="none", marker="o", ms=3.2,
+            markerfacecolor="none", markeredgecolor="#8a8a85", markeredgewidth=0.7, zorder=1)
     mv = m[(m.model != "static") & (m.model != "rwp")]
     k = (mv.gain * (mv.mean_reach - 1)).sum() / ((mv.mean_reach - 1) ** 2).sum()
     xs = np.linspace(1, 3.9, 50)
@@ -321,7 +325,18 @@ def fig_trace():
         m = (x >= lo) & (x < hi)
         if m.sum() >= 15:
             mid.append(np.sqrt(lo * hi)); mu.append(d.reach[m].mean())
-    ax.plot(mid, mu, color="#2b2b28", marker="*", ms=6, lw=1.2, label="GeoLife, binned mean")
+    ax.plot(mid, mu, color="#2b2b28", marker="*", ms=6, lw=1.2, label="GeoLife folded, binned")
+    cf = os.path.join(RES, "revision", "city_trace_windows.csv")
+    if os.path.exists(cf):
+        c = pd.read_csv(cf).groupby("idx")[["speed", "n", "K"]].sum()
+        c["speed"] = c.speed / pd.read_csv(cf).groupby("idx").size()
+        cx = np.maximum(c.speed, 0.05); cr = c.K / c.n
+        mid2, mu2 = [], []
+        for lo, hi in zip(edges[:-1], edges[1:]):
+            m = (cx >= lo) & (cx < hi)
+            if m.sum() >= 15:
+                mid2.append(np.sqrt(lo * hi)); mu2.append(cr[m].mean())
+        ax.plot(mid2, mu2, color="#2b2b28", marker="D", ms=3.2, lw=1.0, ls="--", label="GeoLife city grid, binned")
     raw = pd.read_csv(os.path.join(RES, "raw.csv"))
     for mod, c, mk, lab in [("randwalk", "#2a78d6", "o", "Random walk"), ("manhattan", "#e87ba4", "v", "Manhattan")]:
         m = raw[raw.model == mod].groupby("speed").mean(numeric_only=True)
