@@ -1,0 +1,5 @@
+- Four mechanisms organize why mobility helps or hurts edge caching
+- Open benchmark changes only the mobility model: seven models, a road and a trace
+- Cells reachable before the deadline predict the small-cell caching gain
+- Contact-length distribution predicts D2D offloading to within 0.005
+- Metric and delivery rule can reverse the sign of the mobility effect
