@@ -1,6 +1,6 @@
 # Changes between paper versions
 
-## V3 to V4 (December 2026), tag `v4-runs` for the simulations
+## V3 to V4 (December 2026); simulations from commit 79065a6
 
 Code
 - `eval_requests.m` now also returns, per measured request, the completion time

@@ -36,7 +36,7 @@ Item & Why it matters & How to report or measure \\
 \subsection{Threats to Validity}
 \label{subsec:threats}
 
-\emph{Internal validity.} The simulator agrees with four quantities known from theory (Section~\ref{subsec:setup}), and rerunning the main sweep from the tagged release reproduced every stored run exactly. The delivery rule is a modeling choice: under the strict rule~\eqref{eq:effhit} a handover cancels a transfer, and under an accumulating rule the mobility-aware gains are larger but keep their sign (Section~\ref{subsec:res-sbs}). $D_s$ stands for file size over rate, and Table~\ref{tab:sens} varies it from 5 to 20~s.
+\emph{Internal validity.} The simulator agrees with four quantities known from theory (Section~\ref{subsec:setup}), and rerunning the main sweep from commit 79065a6 reproduced every stored run exactly. The delivery rule is a modeling choice: under the strict rule~\eqref{eq:effhit} a handover cancels a transfer, and under an accumulating rule the mobility-aware gains are larger but keep their sign (Section~\ref{subsec:res-sbs}). $D_s$ stands for file size over rate, and Table~\ref{tab:sens} varies it from 5 to 20~s.
 
 \emph{Construct validity.} The effective hit ratio measures backhaul load removed; delay is reported over all requests with a stated backhaul delay and on the requests that two policies both serve, because the delay of hits alone favors the policy with fewer, faster hits. The ideal-diversity reference is reported both at the mean reach and averaged over the reach of each request.
 
