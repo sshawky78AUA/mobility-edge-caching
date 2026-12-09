@@ -76,8 +76,8 @@ P.blend_beta = 0.5;          % blend: this share of every cache holds the MPC fi
 P.policies   = {'MPC','MA','LRU','LRU-serving','LFU','MA-blend','Prob'};
 
 % Extra experiments run by run_all
-P.mismatch_speeds = [1 10];          % Table VII (10 m/s) and the walking-speed check
-P.mismatch_seeds  = 1:5;
+P.mismatch_speeds = [1 5 10 20];    % mismatch table (10 m/s), walking-speed check, 5 and 20 m/s
+P.mismatch_seeds  = 1:10;
 P.mixed_speeds    = [1 2 5 10 20];   % Table VIII
 P.mixed_seeds     = 1:5;
 P.table_speeds    = [1 10];          % speeds reported in Table VI

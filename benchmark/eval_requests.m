@@ -26,6 +26,8 @@ col = [1, 2, 6:(5 + numel(Xextra))];           % output column of each static pl
 K  = size(R, 1);
 nD = numel(P.Dd_list);
 snap = zeros(K, nP); eff = zeros(K, nP); dly = nan(K, nP);
+acc = zeros(K, nP); dacc = nan(K, nP);       % accumulating-progress rule
+kr = zeros(K, 1);                              % per-request reach: SBSs with a stay >= Ds
 d2d = zeros(K, nD); own = zeros(K, 1);
 lruF = zeros(P.nSBS, P.C); lruT = zeros(P.nSBS, P.C);
 lfuF = zeros(P.nSBS, P.C); lfuN = zeros(P.nSBS, P.N);
@@ -63,14 +65,17 @@ for k = 1:K
   end
   start = [0, cumsum(lens(1:end-1))];          % seconds from the request to each stay
   if uk > 0 && numel(unique(s)) == 1, start = zeros(1, numel(vals)); end
-  vals = vals(:).';
+  vals = vals(:).'; lens = lens(:).';
+  kr(k) = numel(unique(vals(long)));
   % static placements
   for i = 1:nS
-    hit = long & SP{i}(vals, f).';
+    has = SP{i}(vals, f).';
+    hit = long & has;
     snap(k, col(i)) = SP{i}(s(1), f);
     if any(hit)
       eff(k, col(i)) = 1; dly(k, col(i)) = start(find(hit, 1)) + P.Ds;
     end
+    [acc(k, col(i)), dacc(k, col(i))] = accum_hit(has, start, lens, P.Ds);
   end
   % reactive caches: look up the state at request time, then update the serving SBS
   b = s(1);
@@ -82,6 +87,9 @@ for k = 1:K
   if inLRU(1) && long(1), eff(k, 4) = 1; dly(k, 4) = P.Ds; end
   hit = long & inLFU;
   if any(hit), eff(k, 5) = 1; dly(k, 5) = start(find(hit, 1)) + P.Ds; end
+  [acc(k, 3), dacc(k, 3)] = accum_hit(inLRU, start, lens, P.Ds);
+  if inLRU(1), acc(k, 4) = lens(1) >= P.Ds; if acc(k, 4), dacc(k, 4) = P.Ds; end, end
+  [acc(k, 5), dacc(k, 5)] = accum_hit(inLFU, start, lens, P.Ds);
   j = find(lruF(b,:) == f, 1);
   if isempty(j), [~, j] = min(lruT(b,:)); lruF(b,j) = f; end
   lruT(b,j) = k;
@@ -110,6 +118,7 @@ for k = 1:K
   end
 end
 snap = snap(measured, :); eff = eff(measured, :); dly = dly(measured, :);
+acc = acc(measured, :); dacc = dacc(measured, :); kr = kr(measured);
 d2d = d2d(measured, :); own = own(measured); K = sum(measured);
 out.snap  = mean(snap, 1);
 out.eff   = mean(eff, 1);
@@ -121,9 +130,29 @@ end
 out.d2d   = mean(d2d, 1);    % one entry per Dd
 out.d2d_own = mean(own);     % share of requests served from the user's own cache
 out.K     = K;
+% per-request completion times (seconds after the request, -1 = no cache delivery)
+% under the strict rule (tc) and the accumulating rule (tc_acc), and the
+% per-request reach; int8 keeps one run's table near 50 kB
+tc = dly; tc(isnan(tc)) = -1; out.tc = int8(tc);
+ta = dacc; ta(isnan(ta)) = -1; out.tc_acc = int8(ta);
+out.eff_acc = mean(acc, 1);
+out.kr = int8(kr);
 % per-user totals over measured requests (for user-level bootstrap intervals)
 um = R(measured, 1);
 out.user_K   = accumarray(um, 1, [P.U 1]).';
 out.user_eff = zeros(P.U, nP);
 for i = 1:nP, out.user_eff(:, i) = accumarray(um, eff(:, i), [P.U 1]); end
+end
+
+function [h, d] = accum_hit(has, start, lens, Ds)
+% Accumulating-progress rule: the transfer resumes after a handover, so the
+% file is delivered once the user has spent Ds seconds in total, within the
+% window, with SBSs that cache it. d is the completion time after the request.
+h = 0; d = NaN; got = 0;
+for j = find(has)
+  if got + lens(j) >= Ds
+    h = 1; d = start(j) + (Ds - got); return;
+  end
+  got = got + lens(j);
+end
 end

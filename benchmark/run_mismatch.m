@@ -22,16 +22,20 @@ for si = 1:numel(P.seeds)
   for i = 1:nm
     r = load(fullfile(P.outdir, sprintf('main_%s_v%g_s%d.mat', P.models{i}, v, s)));
     tr = r.res;
-    [Xt, Yt] = gen_mobility(P.models{i}, v, P, 1000 + s); %#ok<ASGLU>
-    piB = histc(reshape(sbs_assoc(Xt, Yt, P), [], 1), 1:P.nSBS); piB = piB(:)/sum(piB);
+    % the same training run and the same W and piB as run_one
+    [Xt, Yt] = gen_mobility(P.models{i}, v, P, 1000 + s);
+    St = sbs_assoc(Xt, Yt, P);
+    piB = histc(reshape(St(:, 1:P.Tsim), [], 1), 1:P.nSBS); piB = piB(:)/sum(piB);
     Xma{i} = place_mobility_aware(tr.W, piB, p, P);
   end
-  R = gen_requests(P, s);
+  % the same test paths and requests as run_one, including the cache warm-up
+  Pe = P; Pe.Tsim = P.Tsim + P.Tcw; Pe.Tcw_used = P.Tcw;
+  R = gen_requests(Pe, s);
   for j = 1:nm
-    [X, Y] = gen_mobility(P.models{j}, v, P, s);
+    [X, Y] = gen_mobility(P.models{j}, v, Pe, s);
     S = sbs_assoc(X, Y, P);
     for i = 1:nm
-      out = eval_requests(X, Y, S, R, Xmpc, Xma{i}, noD2D, P);
+      out = eval_requests(X, Y, S, R, Xmpc, Xma{i}, noD2D, Pe);
       H(i, j, si) = out.eff(2);
       Hmpc(j, si) = out.eff(1);
     end
