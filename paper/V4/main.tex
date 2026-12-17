@@ -11,6 +11,9 @@
 \usepackage[hidelinks]{hyperref}
 \journal{Computer Communications}
 
+\makeatletter
+\def\ps@pprintTitle{\let\@oddhead\@empty\let\@evenhead\@empty\let\@oddfoot\@empty\let\@evenfoot\@oddfoot}
+\makeatother
 \begin{document}
 
 \begin{frontmatter}
